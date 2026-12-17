@@ -2517,7 +2517,7 @@ export type MonitorEventListResult = z.infer<
 
 export const SignalLinkedInQuerySchema = z.object({
   version: z.enum(["V1"]),
-  keyword: z.string(),
+  keyword: z.union([z.string(), z.array(z.string())]).optional().nullable(),
   contentType: z
     .enum(["PHOTOS", "VIDEOS", "JOBS", "LIVE_VIDEOS", "DOCUMENTS"])
     .optional()
@@ -2584,7 +2584,7 @@ export type SignalMonitoringPlanNewsletterConfig = z.infer<
 
 export const SignalRedditQuerySchema = z.object({
   version: z.enum(["V1"]),
-  query: z.string(),
+  query: z.union([z.string(), z.array(z.string())]),
   subreddit: z.string().optional().nullable(),
 });
 
@@ -2641,7 +2641,7 @@ export type SignalSchedulePolicy = z.infer<typeof SignalSchedulePolicySchema>;
 
 export const SignalXQuerySchema = z.object({
   version: z.enum(["V1"]),
-  query: z.string(),
+  query: z.union([z.string(), z.array(z.string())]),
   searchType: z.enum(["TOP", "LATEST", "MEDIA"]),
 });
 
