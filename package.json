@@ -1,6 +1,6 @@
 {
   "name": "@goperigon/perigon-ts",
-  "version": "6.1.0",
+  "version": "7.0.0",
   "description": "Typescript client for Perigon API",
   "author": "Perigon",
   "repository": {
