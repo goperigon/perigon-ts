@@ -1,8 +1,16 @@
 import type {
   BooleanSpec,
   ExtraQueryParams,
+  SignalLinkedInQuery,
   SignalMonitoringPlanDataSchemaValue,
+  SignalRedditQuery,
+  SignalXQuery,
   V1Api,
+} from "../../src";
+import {
+  SignalLinkedInQuerySchema,
+  SignalRedditQuerySchema,
+  SignalXQuerySchema,
 } from "../../src";
 
 // Checked by `bun run typecheck`; the body never runs.
@@ -43,10 +51,66 @@ function typeChecks(api: V1Api) {
   // @ts-expect-error Each field spec has its own type.
   const booleanAsString: BooleanSpec = { type: "STRING" };
   void booleanAsString;
+
+  const singleX: SignalXQuery = {
+    version: "V1",
+    query: "solar",
+    searchType: "LATEST",
+  };
+  const multiX: SignalXQuery = {
+    version: "V1",
+    query: ["solar", "wind"],
+    searchType: "TOP",
+  };
+  const multiLinkedIn: SignalLinkedInQuery = {
+    version: "V1",
+    keyword: ["OpenAI", "Anthropic"],
+  };
+  const multiReddit: SignalRedditQuery = {
+    version: "V1",
+    query: ["gpu", "tpu"],
+  };
+  void singleX;
+  void multiX;
+  void multiLinkedIn;
+  void multiReddit;
 }
 
 describe("types", () => {
   it("are checked by tsc", () => {
     expect(typeChecks).toBeInstanceOf(Function);
+  });
+
+  it("parses single and multi-query social schemas", () => {
+    expect(
+      SignalXQuerySchema.parse({
+        version: "V1",
+        query: ["solar", "wind"],
+        searchType: "LATEST",
+      }),
+    ).toEqual({
+      version: "V1",
+      query: ["solar", "wind"],
+      searchType: "LATEST",
+    });
+    expect(
+      SignalRedditQuerySchema.parse({
+        version: "V1",
+        query: "gpu",
+        subreddit: "hardware",
+      }),
+    ).toEqual({ version: "V1", query: "gpu", subreddit: "hardware" });
+    expect(
+      SignalLinkedInQuerySchema.parse({
+        version: "V1",
+        keyword: ["OpenAI", "Anthropic"],
+      }),
+    ).toEqual({ version: "V1", keyword: ["OpenAI", "Anthropic"] });
+    expect(
+      SignalLinkedInQuerySchema.parse({
+        version: "V1",
+        keyword: null,
+      }),
+    ).toEqual({ version: "V1", keyword: null });
   });
 });
