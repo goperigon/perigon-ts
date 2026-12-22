@@ -31,10 +31,14 @@ import type {
   MonitorSummaryListResult,
   PeopleSearchResult,
   QuerySearchResult,
+  SocialInstagramPostSearchResult,
   SocialLinkedInFeedResult,
   SocialLinkedInPostSearchResult,
+  SocialPodcastEpisodeSearchResult,
   SocialRedditPostSearchResult,
+  SocialTikTokPostSearchResult,
   SocialXPostSearchResult,
+  SocialYoutubeVideoSearchResult,
   SourceGroupListResult,
   SourceGroupResolveResult,
   SourceGroupResult,
@@ -65,10 +69,14 @@ import {
   MonitorSummaryListResultSchema,
   PeopleSearchResultSchema,
   QuerySearchResultSchema,
+  SocialInstagramPostSearchResultSchema,
   SocialLinkedInFeedResultSchema,
   SocialLinkedInPostSearchResultSchema,
+  SocialPodcastEpisodeSearchResultSchema,
   SocialRedditPostSearchResultSchema,
+  SocialTikTokPostSearchResultSchema,
   SocialXPostSearchResultSchema,
+  SocialYoutubeVideoSearchResultSchema,
   SourceGroupListResultSchema,
   SourceGroupResolveResultSchema,
   SourceGroupResultSchema,
@@ -141,6 +149,18 @@ export type GetStoryHistorySortByEnum = z.infer<
 export const GetStoryHistorySortByEnum = {
   CreatedAt: "createdAt",
   TriggeredAt: "triggeredAt",
+} as const;
+
+export const GetYoutubeChannelVideosSortEnumSchema = z.enum([
+  "LATEST",
+  "POPULAR",
+]);
+export type GetYoutubeChannelVideosSortEnum = z.infer<
+  typeof GetYoutubeChannelVideosSortEnumSchema
+>;
+export const GetYoutubeChannelVideosSortEnum = {
+  Latest: "LATEST",
+  Popular: "POPULAR",
 } as const;
 
 export const ListContactPointsSortOrderEnumSchema = z.enum(["asc", "desc"]);
@@ -338,6 +358,50 @@ export const ListWatchlistsNullsEnum = {
   Last: "last",
 } as const;
 
+export const SearchInstagramPostsMatchModeEnumSchema = z.enum([
+  "ALL_WORDS",
+  "EXACT_PHRASE",
+]);
+export type SearchInstagramPostsMatchModeEnum = z.infer<
+  typeof SearchInstagramPostsMatchModeEnumSchema
+>;
+export const SearchInstagramPostsMatchModeEnum = {
+  AllWords: "ALL_WORDS",
+  ExactPhrase: "EXACT_PHRASE",
+} as const;
+
+export const SearchInstagramPostsSearchFieldsEnumSchema = z.enum([
+  "CAPTION",
+  "TRANSCRIPT",
+  "ON_SCREEN_TEXT",
+  "HASHTAGS",
+]);
+export type SearchInstagramPostsSearchFieldsEnum = z.infer<
+  typeof SearchInstagramPostsSearchFieldsEnumSchema
+>;
+export const SearchInstagramPostsSearchFieldsEnum = {
+  Caption: "CAPTION",
+  Transcript: "TRANSCRIPT",
+  OnScreenText: "ON_SCREEN_TEXT",
+  Hashtags: "HASHTAGS",
+} as const;
+
+export const SearchInstagramPostsSortEnumSchema = z.enum([
+  "PUBLISHED_AT",
+  "VIEWS",
+  "LIKES",
+  "FOLLOWERS",
+]);
+export type SearchInstagramPostsSortEnum = z.infer<
+  typeof SearchInstagramPostsSortEnumSchema
+>;
+export const SearchInstagramPostsSortEnum = {
+  PublishedAt: "PUBLISHED_AT",
+  Views: "VIEWS",
+  Likes: "LIKES",
+  Followers: "FOLLOWERS",
+} as const;
+
 export const SearchLinkedinPostsSortByEnumSchema = z.enum([
   "DATE_POSTED",
   "RELEVANCE",
@@ -382,6 +446,32 @@ export const SearchLinkedinPostsContentTypeEnum = {
   Documents: "DOCUMENTS",
 } as const;
 
+export const SearchPodcastEpisodesSearchFieldsEnumSchema = z.enum([
+  "TRANSCRIPTION",
+  "TITLE",
+  "DESCRIPTION",
+]);
+export type SearchPodcastEpisodesSearchFieldsEnum = z.infer<
+  typeof SearchPodcastEpisodesSearchFieldsEnumSchema
+>;
+export const SearchPodcastEpisodesSearchFieldsEnum = {
+  Transcription: "TRANSCRIPTION",
+  Title: "TITLE",
+  Description: "DESCRIPTION",
+} as const;
+
+export const SearchPodcastEpisodesSortEnumSchema = z.enum([
+  "POSTED_AT",
+  "RELEVANCE",
+]);
+export type SearchPodcastEpisodesSortEnum = z.infer<
+  typeof SearchPodcastEpisodesSortEnumSchema
+>;
+export const SearchPodcastEpisodesSortEnum = {
+  PostedAt: "POSTED_AT",
+  Relevance: "RELEVANCE",
+} as const;
+
 export const SearchRedditPostsSortEnumSchema = z.enum([
   "RELEVANCE",
   "HOT",
@@ -420,6 +510,50 @@ export const SearchRedditPostsTimeEnum = {
   All: "ALL",
 } as const;
 
+export const SearchTiktokPostsMatchModeEnumSchema = z.enum([
+  "ALL_WORDS",
+  "EXACT_PHRASE",
+]);
+export type SearchTiktokPostsMatchModeEnum = z.infer<
+  typeof SearchTiktokPostsMatchModeEnumSchema
+>;
+export const SearchTiktokPostsMatchModeEnum = {
+  AllWords: "ALL_WORDS",
+  ExactPhrase: "EXACT_PHRASE",
+} as const;
+
+export const SearchTiktokPostsSearchFieldsEnumSchema = z.enum([
+  "CAPTION",
+  "TRANSCRIPT",
+  "ON_SCREEN_TEXT",
+  "HASHTAGS",
+]);
+export type SearchTiktokPostsSearchFieldsEnum = z.infer<
+  typeof SearchTiktokPostsSearchFieldsEnumSchema
+>;
+export const SearchTiktokPostsSearchFieldsEnum = {
+  Caption: "CAPTION",
+  Transcript: "TRANSCRIPT",
+  OnScreenText: "ON_SCREEN_TEXT",
+  Hashtags: "HASHTAGS",
+} as const;
+
+export const SearchTiktokPostsSortEnumSchema = z.enum([
+  "PUBLISHED_AT",
+  "VIEWS",
+  "LIKES",
+  "FOLLOWERS",
+]);
+export type SearchTiktokPostsSortEnum = z.infer<
+  typeof SearchTiktokPostsSortEnumSchema
+>;
+export const SearchTiktokPostsSortEnum = {
+  PublishedAt: "PUBLISHED_AT",
+  Views: "VIEWS",
+  Likes: "LIKES",
+  Followers: "FOLLOWERS",
+} as const;
+
 export const SearchWikipediaSortByEnumSchema = z.enum([
   "relevance",
   "revisionTsDesc",
@@ -454,6 +588,57 @@ export const SearchXPostsSearchTypeEnum = {
   Top: "TOP",
   Latest: "LATEST",
   Media: "MEDIA",
+} as const;
+
+export const SearchYoutubeVideosUploadDateEnumSchema = z.enum([
+  "TODAY",
+  "THIS_WEEK",
+  "THIS_MONTH",
+  "THIS_YEAR",
+]);
+export type SearchYoutubeVideosUploadDateEnum = z.infer<
+  typeof SearchYoutubeVideosUploadDateEnumSchema
+>;
+export const SearchYoutubeVideosUploadDateEnum = {
+  Today: "TODAY",
+  ThisWeek: "THIS_WEEK",
+  ThisMonth: "THIS_MONTH",
+  ThisYear: "THIS_YEAR",
+} as const;
+
+export const SearchYoutubeVideosSortEnumSchema = z.enum([
+  "RELEVANCE",
+  "POPULAR",
+]);
+export type SearchYoutubeVideosSortEnum = z.infer<
+  typeof SearchYoutubeVideosSortEnumSchema
+>;
+export const SearchYoutubeVideosSortEnum = {
+  Relevance: "RELEVANCE",
+  Popular: "POPULAR",
+} as const;
+
+export const SearchYoutubeVideosTypeEnumSchema = z.enum(["VIDEOS", "SHORTS"]);
+export type SearchYoutubeVideosTypeEnum = z.infer<
+  typeof SearchYoutubeVideosTypeEnumSchema
+>;
+export const SearchYoutubeVideosTypeEnum = {
+  Videos: "VIDEOS",
+  Shorts: "SHORTS",
+} as const;
+
+export const SearchYoutubeVideosDurationEnumSchema = z.enum([
+  "UNDER_3_MIN",
+  "BETWEEN_3_AND_20_MIN",
+  "OVER_20_MIN",
+]);
+export type SearchYoutubeVideosDurationEnum = z.infer<
+  typeof SearchYoutubeVideosDurationEnumSchema
+>;
+export const SearchYoutubeVideosDurationEnum = {
+  Under3Min: "UNDER_3_MIN",
+  Between3And20Min: "BETWEEN_3_AND_20_MIN",
+  Over20Min: "OVER_20_MIN",
 } as const;
 
 export const ActivateMonitorApiPathSchema = z.object({
@@ -839,27 +1024,45 @@ export const GetStoryCountsQuerySchema = z.object({
   /**
    * Filter for stories created on or after this date. Accepts ISO 8601 or yyyy-mm-dd format.
    */
-  from: z.date().optional(),
+  from: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Filter for stories created on or before this date. Accepts ISO 8601 or yyyy-mm-dd format.
    */
-  to: z.date().optional(),
+  to: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Filter for stories initialized on or after this date. A story is initialized when it becomes visible with generated story data.
    */
-  initializedFrom: z.date().optional(),
+  initializedFrom: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Filter for stories initialized on or before this date. A story is initialized when it becomes visible with generated story data.
    */
-  initializedTo: z.date().optional(),
+  initializedTo: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Date. Filter for stories that received new articles after this date. Useful for tracking developing news events or evolving storylines.
    */
-  updatedFrom: z.date().optional(),
+  updatedFrom: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Date. Filter for stories that received new articles before this date. Useful for tracking developing news events or evolving storylines.
    */
-  updatedTo: z.date().optional(),
+  updatedTo: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * String Array. Filter stories by specific topics such as Markets, Crime, Cryptocurrency, or College Sports. Topics are more granular than categories, and stories can include multiple topics based on their constituent articles. Use the /topics endpoint for a complete list of available topics. Multiple values create an OR filter.
    */
@@ -978,10 +1181,8 @@ export const GetStoryCountsQuerySchema = z.object({
   showDuplicates: z.boolean().optional(),
   /**
    * Time interval used to group story counts. Accepts hour, day, week, or month and defaults to month. Use none to return a single total count, without a date, for the whole range.
-   * @required
    */
-  splitBy: GetStoryCountsSplitByEnumSchema,
-
+  splitBy: GetStoryCountsSplitByEnumSchema.optional(),
   /**
    * IANA time zone used to align interval buckets (e.g. America/Chicago). Defaults to UTC. Applies to intervalArticleCounts.
    */
@@ -1008,11 +1209,17 @@ export const GetStoryHistoryQuerySchema = z.object({
   /**
    * Filter for history records created on or after this date. Accepts ISO 8601 or yyyy-mm-dd format.
    */
-  from: z.date().optional(),
+  from: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Filter for history records created on or before this date. Accepts ISO 8601 or yyyy-mm-dd format.
    */
-  to: z.date().optional(),
+  to: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Field used to sort history records in descending order. Accepts createdAt or triggeredAt and defaults to createdAt.
    */
@@ -1065,15 +1272,48 @@ export const GetWatchlistRequestSchema = z.object({
 
 export type GetWatchlistRequest = z.input<typeof GetWatchlistRequestSchema>;
 
+export const GetYoutubeChannelVideosQuerySchema = z.object({
+  /**
+   * YouTube channel handle (with or without `@`, e.g. `ThePatMcAfeeShow`). Required unless `channelId` is provided.
+   */
+  handle: z.string().optional().nullable(),
+  /**
+   * YouTube channel ID (e.g. `UC-9-kyTW8ZkZNDHQJ6FgpwQ`). Required unless `handle` is provided.
+   */
+  channelId: z.string().optional().nullable(),
+  /**
+   * Sort order of the channel's videos. Defaults to `LATEST`.
+   */
+  sort: GetYoutubeChannelVideosSortEnumSchema.optional().nullable(),
+  /**
+   * `nextCursor` from the previous page.
+   */
+  cursor: z.string().optional().nullable(),
+});
+
+export const GetYoutubeChannelVideosRequestSchema = z.object({
+  ...GetYoutubeChannelVideosQuerySchema.shape,
+
+  /**
+   * Query parameters sent as-is, without validation, e.g. ones this SDK version does not declare yet.
+   * Values override declared parameters with the same name.
+   */
+  extraParams: runtime.ExtraQueryParamsSchema,
+});
+
+export type GetYoutubeChannelVideosRequest = z.input<
+  typeof GetYoutubeChannelVideosRequestSchema
+>;
+
 export const ListContactPointsQuerySchema = z.object({
   /**
    * Parameter status
    */
-  status: ListContactPointsStatusEnumSchema.optional(),
+  status: z.array(ListContactPointsStatusEnumSchema).optional(),
   /**
    * Parameter type
    */
-  type: ListContactPointsTypeEnumSchema.optional(),
+  type: z.array(ListContactPointsTypeEnumSchema).optional(),
   /**
    * Parameter sortBy
    * @required
@@ -1122,11 +1362,17 @@ export const ListMonitorEventsApiQuerySchema = z.object({
   /**
    * Filter for events created on or after this date. Accepts ISO 8601 or yyyy-mm-dd format.
    */
-  from: z.date().optional(),
+  from: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Filter for events created on or before this date. Accepts ISO 8601 or yyyy-mm-dd format.
    */
-  to: z.date().optional(),
+  to: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Required field used to sort events. Accepts createdAt, updatedAt, or eventDate.
    * @required
@@ -1185,11 +1431,17 @@ export const ListMonitorNewslettersApiQuerySchema = z.object({
   /**
    * Filter for newsletters created on or after this date. Accepts ISO 8601 or yyyy-mm-dd format.
    */
-  from: z.date().optional(),
+  from: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Filter for newsletters created on or before this date. Accepts ISO 8601 or yyyy-mm-dd format.
    */
-  to: z.date().optional(),
+  to: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Required field used to sort newsletters. Accepts createdAt or updatedAt.
    * @required
@@ -1244,11 +1496,17 @@ export const ListMonitorSummariesApiQuerySchema = z.object({
   /**
    * Filter for summaries created on or after this date. Accepts ISO 8601 or yyyy-mm-dd format.
    */
-  from: z.date().optional(),
+  from: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Filter for summaries created on or before this date. Accepts ISO 8601 or yyyy-mm-dd format.
    */
-  to: z.date().optional(),
+  to: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Required field used to sort summaries. Accepts createdAt or updatedAt.
    * @required
@@ -1311,11 +1569,13 @@ export const ListMonitorsApiQuerySchema = z.object({
   /**
    * Filter by status: DRAFT, ACTIVE, STOPPED, or ARCHIVED. When omitted, archived monitors are excluded.
    */
-  status: ListMonitorsApiStatusEnumSchema.optional(),
+  status: z.array(ListMonitorsApiStatusEnumSchema).optional(),
   /**
    * Filter by classification type: EVENT, MENTIONS, or TOPIC. Multiple values are combined with OR.
    */
-  classificationType: ListMonitorsApiClassificationTypeEnumSchema.optional(),
+  classificationType: z
+    .array(ListMonitorsApiClassificationTypeEnumSchema)
+    .optional(),
   /**
    * Required field used to sort monitors. Accepts createdAt or updatedAt.
    * @required
@@ -1560,27 +1820,45 @@ export const SearchArticlesQuerySchema = z.object({
   /**
    * Date. Filter for articles published after this date. Accepts ISO 8601 format (e.g., 2023-03-01T00:00:00) or yyyy-mm-dd format.
    */
-  from: z.date().optional(),
+  from: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Date. Filter for articles published before this date. Accepts ISO 8601 format (e.g., 2022-02-01T23:59:59) or yyyy-mm-dd format.
    */
-  to: z.date().optional(),
+  to: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Date. Filter for articles added to Perigon's system after this date. Accepts ISO 8601 format (e.g., 2022-02-01T00:00:00) or yyyy-mm-dd format.
    */
-  addDateFrom: z.date().optional(),
+  addDateFrom: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Date. Filter for articles added to Perigon's system before this date. Accepts ISO 8601 format (e.g., 2022-02-01T23:59:59) or yyyy-mm-dd format.
    */
-  addDateTo: z.date().optional(),
+  addDateTo: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Date. Filter for articles refreshed/updated in Perigon's system after this date. In most cases yields similar results to addDateFrom but can differ for updated content. Accepts ISO 8601 format (e.g., 2022-02-01T00:00:00) or yyyy-mm-dd format.
    */
-  refreshDateFrom: z.date().optional(),
+  refreshDateFrom: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Date. Filter for articles refreshed/updated in Perigon's system before this date. In most cases yields similar results to addDateTo but can differ for updated content. Accepts ISO 8601 format (e.g., 2022-02-01T23:59:59) or yyyy-mm-dd format.
    */
-  refreshDateTo: z.date().optional(),
+  refreshDateTo: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * String Array. Filter articles by their primary medium type. Accepts Article for written content or Video for video-based stories. Multiple values create an OR filter.
    */
@@ -1951,11 +2229,17 @@ export const SearchCompaniesQuerySchema = z.object({
   /**
    * Date. Filter for companies that went public on or after this date. Accepts ISO 8601 format (e.g., 2023-01-01T00:00:00) or yyyy-mm-dd format.
    */
-  ipoFrom: z.date().optional(),
+  ipoFrom: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Date. Filter for companies that went public on or before this date. Accepts ISO 8601 format (e.g., 2023-12-31T23:59:59) or yyyy-mm-dd format.
    */
-  ipoTo: z.date().optional(),
+  ipoTo: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * String. Primary search query for filtering companies across name, alternative names, domains, and ticker symbols. Supports Boolean operators (AND, OR, NOT), exact phrases with quotes, and wildcards (* and ?) for flexible searching.
    */
@@ -1994,6 +2278,90 @@ export const SearchCompaniesRequestSchema = z.object({
 
 export type SearchCompaniesRequest = z.input<
   typeof SearchCompaniesRequestSchema
+>;
+
+export const SearchInstagramPostsQuerySchema = z.object({
+  /**
+   * Keywords to search for, up to 20 values of up to 100 characters. Required unless `handles` is provided. A post matches when it matches any keyword in the selected `searchFields`.
+   */
+  keywords: z.array(z.string()).optional().nullable(),
+  /**
+   * `ALL_WORDS` matches posts containing all the words of a keyword, in any order. `EXACT_PHRASE` matches the keyword as a phrase.
+   */
+  matchMode: SearchInstagramPostsMatchModeEnumSchema.optional(),
+  /**
+   * Only return posts published by these exact account handles (without `@`, up to 250). May be used without `keywords`.
+   */
+  handles: z.array(z.string()).optional().nullable(),
+  /**
+   * Exclude posts published by these account handles (without `@`, up to 250).
+   */
+  excludeHandles: z.array(z.string()).optional().nullable(),
+  /**
+   * Optional two-letter ISO 639-1 language code (e.g. `ja`, `ko`, `en`) matching either caption or spoken transcript language.
+   */
+  language: z.string().optional().nullable(),
+  /**
+   * Optional two-letter ISO 3166-1 alpha-2 country code (e.g. `JP`, `KR`, `US`) matching tagged post location.
+   */
+  country: z.string().optional().nullable(),
+  /**
+   * Which fields to match `keywords` and `excludeKeywords` against. Defaults to all fields (`CAPTION`, `TRANSCRIPT`, `ON_SCREEN_TEXT`, `HASHTAGS`).
+   */
+  searchFields: z
+    .array(SearchInstagramPostsSearchFieldsEnumSchema)
+    .optional()
+    .nullable(),
+  /**
+   * Exclude posts containing any of these exact phrases (up to 20 values) in the selected `searchFields`.
+   */
+  excludeKeywords: z.array(z.string()).optional().nullable(),
+  /**
+   * When true, drops posts whose keywords only appear inside URLs in the caption (for example bio/social links) rather than in the post text, transcript, on-screen text, or hashtags. Defaults to `false`.
+   */
+  excludeLinkOnlyMatches: z.boolean().optional(),
+  /**
+   * Result ordering: `PUBLISHED_AT` (default, newest first), `VIEWS`, `LIKES`, or `FOLLOWERS`.
+   */
+  sort: SearchInstagramPostsSortEnumSchema.optional(),
+  /**
+   * Only return posts published at or after this ISO 8601 date or time.
+   */
+  from: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional()
+    .nullable(),
+  /**
+   * Only return posts published at or before this ISO 8601 date or time.
+   */
+  to: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional()
+    .nullable(),
+  /**
+   * Number of posts to skip. Use `nextOffset` from the previous page.
+   */
+  offset: z.number().optional(),
+  /**
+   * Maximum number of posts to return.
+   */
+  limit: z.number().optional(),
+});
+
+export const SearchInstagramPostsRequestSchema = z.object({
+  ...SearchInstagramPostsQuerySchema.shape,
+
+  /**
+   * Query parameters sent as-is, without validation, e.g. ones this SDK version does not declare yet.
+   * Values override declared parameters with the same name.
+   */
+  extraParams: runtime.ExtraQueryParamsSchema,
+});
+
+export type SearchInstagramPostsRequest = z.input<
+  typeof SearchInstagramPostsRequestSchema
 >;
 
 export const SearchJournalistsQuerySchema = z.object({
@@ -2076,11 +2444,17 @@ export const SearchJournalistsQuerySchema = z.object({
   /**
    * Date. Filter for journalist profiles updated on or after this date. Accepts ISO 8601 format (e.g., 2023-03-01T00:00:00) or yyyy-mm-dd format.
    */
-  updatedAtFrom: z.date().optional(),
+  updatedAtFrom: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Date. Filter for journalist profiles updated on or before this date. Accepts ISO 8601 format (e.g., 2023-03-01T23:59:59) or yyyy-mm-dd format.
    */
-  updatedAtTo: z.date().optional(),
+  updatedAtTo: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Boolean. Controls whether to return the exact result count. When false (default), counts are capped at 10,000 for performance reasons. Set to true for precise counts in smaller result sets.
    */
@@ -2182,6 +2556,84 @@ export const SearchPeopleRequestSchema = z.object({
 });
 
 export type SearchPeopleRequest = z.input<typeof SearchPeopleRequestSchema>;
+
+export const SearchPodcastEpisodesQuerySchema = z.object({
+  /**
+   * Search query over episode transcripts, titles and descriptions. Supports `AND`, `OR`, `NOT`, quoted phrases, proximity (`"solar energy"~5`) and trailing wildcards (`energ*`). At most 50 terms.
+   * @required
+   */
+  q: z.string(),
+
+  /**
+   * Only episodes published at or after this time, in ISO 8601 format.
+   */
+  from: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional()
+    .nullable(),
+  /**
+   * Only episodes published before this time, in ISO 8601 format.
+   */
+  to: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional()
+    .nullable(),
+  /**
+   * Podcast language as an ISO 639-1 code, for example `en`.
+   */
+  language: z.string().optional().nullable(),
+  /**
+   * Only episodes of these podcasts, by podcast ID.
+   */
+  podcastIds: z.array(z.string()).optional().nullable(),
+  /**
+   * Only episodes in these categories, by category ID.
+   */
+  categoryIds: z.array(z.string()).optional().nullable(),
+  /**
+   * Minimum episode duration, in seconds.
+   */
+  minDurationSec: z.number().optional().nullable(),
+  /**
+   * Fields to search (`TRANSCRIPTION`, `TITLE`, `DESCRIPTION`). Defaults to all fields.
+   */
+  searchFields: z
+    .array(SearchPodcastEpisodesSearchFieldsEnumSchema)
+    .optional()
+    .nullable(),
+  /**
+   * Filter by guest presence: `true` for episodes with guests, `false` for solo/host-only episodes. Omit for all.
+   */
+  hasGuests: z.boolean().optional().nullable(),
+  /**
+   * Filter by sponsor presence: `true` for sponsored episodes, `false` for unsponsored episodes. Omit for all.
+   */
+  hasSponsors: z.boolean().optional().nullable(),
+  /**
+   * Sort order of the results. Defaults to `POSTED_AT`, newest first.
+   */
+  sort: SearchPodcastEpisodesSortEnumSchema.optional().nullable(),
+  /**
+   * `nextPage` from the previous page. Starts at 1.
+   */
+  page: z.number().optional().nullable(),
+});
+
+export const SearchPodcastEpisodesRequestSchema = z.object({
+  ...SearchPodcastEpisodesQuerySchema.shape,
+
+  /**
+   * Query parameters sent as-is, without validation, e.g. ones this SDK version does not declare yet.
+   * Values override declared parameters with the same name.
+   */
+  extraParams: runtime.ExtraQueryParamsSchema,
+});
+
+export type SearchPodcastEpisodesRequest = z.input<
+  typeof SearchPodcastEpisodesRequestSchema
+>;
 
 export const SearchRedditPostsQuerySchema = z.object({
   /**
@@ -2365,27 +2817,45 @@ export const SearchStoriesQuerySchema = z.object({
   /**
    * Filter for stories created on or after this date. Accepts ISO 8601 or yyyy-mm-dd format.
    */
-  from: z.date().optional(),
+  from: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Filter for stories created on or before this date. Accepts ISO 8601 or yyyy-mm-dd format.
    */
-  to: z.date().optional(),
+  to: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Filter for stories initialized on or after this date. A story is initialized when it becomes visible with generated story data.
    */
-  initializedFrom: z.date().optional(),
+  initializedFrom: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Filter for stories initialized on or before this date. A story is initialized when it becomes visible with generated story data.
    */
-  initializedTo: z.date().optional(),
+  initializedTo: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Date. Filter for stories that received new articles after this date. Useful for tracking developing news events or evolving storylines.
    */
-  updatedFrom: z.date().optional(),
+  updatedFrom: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Date. Filter for stories that received new articles before this date. Useful for tracking developing news events or evolving storylines.
    */
-  updatedTo: z.date().optional(),
+  updatedTo: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * String Array. Filter stories by specific topics such as Markets, Crime, Cryptocurrency, or College Sports. Topics are more granular than categories, and stories can include multiple topics based on their constituent articles. Use the /topics endpoint for a complete list of available topics. Multiple values create an OR filter.
    */
@@ -2596,27 +3066,45 @@ export const SearchSummarizerQuerySchema = z.object({
   /**
    * Date. Filter for articles published after this date. Accepts ISO 8601 format (e.g., 2023-03-01T00:00:00) or yyyy-mm-dd format.
    */
-  from: z.date().optional(),
+  from: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Date. Filter for articles published before this date. Accepts ISO 8601 format (e.g., 2022-02-01T23:59:59) or yyyy-mm-dd format.
    */
-  to: z.date().optional(),
+  to: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Date. Filter for articles added to Perigon's system after this date. Accepts ISO 8601 format (e.g., 2022-02-01T00:00:00) or yyyy-mm-dd format.
    */
-  addDateFrom: z.date().optional(),
+  addDateFrom: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Date. Filter for articles added to Perigon's system before this date. Accepts ISO 8601 format (e.g., 2022-02-01T23:59:59) or yyyy-mm-dd format.
    */
-  addDateTo: z.date().optional(),
+  addDateTo: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Date. Filter for articles refreshed/updated in Perigon's system after this date. In most cases yields similar results to addDateFrom but can differ for updated content. Accepts ISO 8601 format (e.g., 2022-02-01T00:00:00) or yyyy-mm-dd format.
    */
-  refreshDateFrom: z.date().optional(),
+  refreshDateFrom: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Date. Filter for articles refreshed/updated in Perigon's system before this date. In most cases yields similar results to addDateTo but can differ for updated content. Accepts ISO 8601 format (e.g., 2022-02-01T23:59:59) or yyyy-mm-dd format.
    */
-  refreshDateTo: z.date().optional(),
+  refreshDateTo: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * String Array. Filter articles by their primary medium type. Accepts Article for written content or Video for video-based stories. Multiple values create an OR filter.
    */
@@ -2958,6 +3446,90 @@ export type SearchSummarizerRequest = z.input<
   typeof SearchSummarizerRequestSchema
 >;
 
+export const SearchTiktokPostsQuerySchema = z.object({
+  /**
+   * Keywords to search for, up to 20 values of up to 100 characters. Required unless `handles` is provided. A post matches when it matches any keyword in the selected `searchFields`.
+   */
+  keywords: z.array(z.string()).optional().nullable(),
+  /**
+   * `ALL_WORDS` matches posts containing all the words of a keyword, in any order. `EXACT_PHRASE` matches the keyword as a phrase.
+   */
+  matchMode: SearchTiktokPostsMatchModeEnumSchema.optional(),
+  /**
+   * Only return posts published by these exact account handles (without `@`, up to 250). May be used without `keywords`.
+   */
+  handles: z.array(z.string()).optional().nullable(),
+  /**
+   * Exclude posts published by these account handles (without `@`, up to 250).
+   */
+  excludeHandles: z.array(z.string()).optional().nullable(),
+  /**
+   * Optional two-letter ISO 639-1 language code (e.g. `ja`, `ko`, `en`) matching either caption or spoken transcript language.
+   */
+  language: z.string().optional().nullable(),
+  /**
+   * Optional two-letter ISO 3166-1 alpha-2 country code (e.g. `JP`, `KR`, `US`) matching tagged post location.
+   */
+  country: z.string().optional().nullable(),
+  /**
+   * Which fields to match `keywords` and `excludeKeywords` against. Defaults to all fields (`CAPTION`, `TRANSCRIPT`, `ON_SCREEN_TEXT`, `HASHTAGS`).
+   */
+  searchFields: z
+    .array(SearchTiktokPostsSearchFieldsEnumSchema)
+    .optional()
+    .nullable(),
+  /**
+   * Exclude posts containing any of these exact phrases (up to 20 values) in the selected `searchFields`.
+   */
+  excludeKeywords: z.array(z.string()).optional().nullable(),
+  /**
+   * When true, drops posts whose keywords only appear inside URLs in the caption (for example bio/social links) rather than in the post text, transcript, on-screen text, or hashtags. Defaults to `false`.
+   */
+  excludeLinkOnlyMatches: z.boolean().optional(),
+  /**
+   * Result ordering: `PUBLISHED_AT` (default, newest first), `VIEWS`, `LIKES`, or `FOLLOWERS`.
+   */
+  sort: SearchTiktokPostsSortEnumSchema.optional(),
+  /**
+   * Only return posts published at or after this ISO 8601 date or time.
+   */
+  from: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional()
+    .nullable(),
+  /**
+   * Only return posts published at or before this ISO 8601 date or time.
+   */
+  to: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional()
+    .nullable(),
+  /**
+   * Number of posts to skip. Use `nextOffset` from the previous page.
+   */
+  offset: z.number().optional(),
+  /**
+   * Maximum number of posts to return.
+   */
+  limit: z.number().optional(),
+});
+
+export const SearchTiktokPostsRequestSchema = z.object({
+  ...SearchTiktokPostsQuerySchema.shape,
+
+  /**
+   * Query parameters sent as-is, without validation, e.g. ones this SDK version does not declare yet.
+   * Values override declared parameters with the same name.
+   */
+  extraParams: runtime.ExtraQueryParamsSchema,
+});
+
+export type SearchTiktokPostsRequest = z.input<
+  typeof SearchTiktokPostsRequestSchema
+>;
+
 export const SearchTopicsQuerySchema = z.object({
   /**
    * String. Search for topics by exact name or partial text match. Does not support wildcards. Examples include Markets, Cryptocurrency, Climate Change, etc.
@@ -3057,19 +3629,31 @@ export const SearchWikipediaQuerySchema = z.object({
   /**
    * Date. Retrieve pages modified after this date. Accepts ISO 8601 format (e.g., 2023-03-01T00:00:00) or yyyy-mm-dd format.
    */
-  wikiRevisionFrom: z.date().optional(),
+  wikiRevisionFrom: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Date. Retrieve pages modified before this date. Accepts ISO 8601 format (e.g., 2023-03-01T00:00:00) or yyyy-mm-dd format.
    */
-  wikiRevisionTo: z.date().optional(),
+  wikiRevisionTo: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Date. Retrieve pages scraped after this date. Accepts ISO 8601 format (e.g., 2023-03-01T00:00:00) or yyyy-mm-dd format.
    */
-  scrapedAtFrom: z.date().optional(),
+  scrapedAtFrom: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Date. Retrieve pages scraped before this date. Accepts ISO 8601 format (e.g., 2023-03-01T00:00:00) or yyyy-mm-dd format.
    */
-  scrapedAtTo: z.date().optional(),
+  scrapedAtTo: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Integer. Retrieve pages with the average number of views per day higher than the provided value.
    */
@@ -3122,11 +3706,9 @@ export const SearchXPostsQuerySchema = z.object({
   q: z.string(),
 
   /**
-   * Which posts to return: top, latest or media posts.
-   * @required
+   * Which posts to return: `TOP`, `LATEST` or `MEDIA`. Use `LATEST` when filtering by `since:`/`until:` date windows or `from:` account lists, as X's `TOP` mode may ignore `until:` and include recommended posts.
    */
-  searchType: SearchXPostsSearchTypeEnumSchema,
-
+  searchType: SearchXPostsSearchTypeEnumSchema.optional(),
   /**
    * `nextCursor` from the previous page.
    */
@@ -3144,6 +3726,69 @@ export const SearchXPostsRequestSchema = z.object({
 });
 
 export type SearchXPostsRequest = z.input<typeof SearchXPostsRequestSchema>;
+
+export const SearchYoutubeVideosQuerySchema = z.object({
+  /**
+   * Search query in YouTube search syntax: terms and quoted phrases, `OR`, `-term` and `intitle:`.
+   * @required
+   */
+  q: z.string(),
+
+  /**
+   * Only return videos uploaded within this window. Defaults to any time.
+   */
+  uploadDate: SearchYoutubeVideosUploadDateEnumSchema.optional().nullable(),
+  /**
+   * Only return videos published at or after this ISO 8601 date or time. Uses YouTube's `after:` operator and post-filters on exact `publishedAt` (applies to `VIDEOS`; `SHORTS` lack exact publish dates).
+   */
+  from: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional()
+    .nullable(),
+  /**
+   * Only return videos published at or before this ISO 8601 date or time. Uses YouTube's `before:` operator and post-filters on exact `publishedAt` (applies to `VIDEOS`; `SHORTS` lack exact publish dates).
+   */
+  to: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional()
+    .nullable(),
+  /**
+   * Sort order of the results. Defaults to `RELEVANCE`. YouTube search can't sort by upload date.
+   */
+  sort: SearchYoutubeVideosSortEnumSchema.optional().nullable(),
+  /**
+   * `VIDEOS` (default) returns regular videos with exact publish dates and full descriptions. `SHORTS` returns Shorts with only id, title, URL and view count.
+   */
+  type: SearchYoutubeVideosTypeEnumSchema.optional().nullable(),
+  /**
+   * Optional two-letter ISO 3166-1 alpha-2 country code (e.g. `US`, `KR`, `JP`) to localize YouTube search results.
+   */
+  region: z.string().optional().nullable(),
+  /**
+   * Optional video length filter (`UNDER_3_MIN`, `BETWEEN_3_AND_20_MIN`, `OVER_20_MIN`). Applies to `VIDEOS` only; ignored for `SHORTS`.
+   */
+  duration: SearchYoutubeVideosDurationEnumSchema.optional().nullable(),
+  /**
+   * `nextCursor` from the previous page.
+   */
+  cursor: z.string().optional().nullable(),
+});
+
+export const SearchYoutubeVideosRequestSchema = z.object({
+  ...SearchYoutubeVideosQuerySchema.shape,
+
+  /**
+   * Query parameters sent as-is, without validation, e.g. ones this SDK version does not declare yet.
+   * Values override declared parameters with the same name.
+   */
+  extraParams: runtime.ExtraQueryParamsSchema,
+});
+
+export type SearchYoutubeVideosRequest = z.input<
+  typeof SearchYoutubeVideosRequestSchema
+>;
 
 export const UpdateContactPointBodySchema = z.object({
   /**
@@ -3318,8 +3963,8 @@ export type VectorSearchWikipediaRequest = z.input<
  */
 export class V1Api extends runtime.BaseAPI {
   /**
-   * Activate a monitor, starting its processing pipeline.
-   * Activate monitor
+   * Activate an AI monitor by UUID to begin or resume evaluating incoming content against its monitoring criteria. The response returns the monitor\'s lifecycle status and configured objective, queries, and delivery settings.
+   * Activate Monitor
    */
   async activateMonitorApi(
     requestParameters: ActivateMonitorApiRequest,
@@ -3355,8 +4000,8 @@ export class V1Api extends runtime.BaseAPI {
     return MonitorResultSchema.parse(raw);
   }
   /**
-   * Archive a monitor. Archived monitors are excluded from list results by default.
-   * Archive monitor
+   * Archive an AI monitor by UUID to retire it from active processing and default monitor listings. The response returns the monitor record, including its lifecycle status, monitoring objective, and settings when available.
+   * Archive Monitor
    */
   async archiveMonitorApi(
     requestParameters: ArchiveMonitorApiRequest,
@@ -3392,8 +4037,8 @@ export class V1Api extends runtime.BaseAPI {
     return MonitorResultSchema.parse(raw);
   }
   /**
-   * Create a new contact point under the organization associated with the API key. Only WEBHOOK contact points can be created via the API.
-   * Create contact point
+   * Register a webhook destination to receive notifications from AI monitors at your own server. Supply a name and webhook URL, and retrieve the contact point ID, delivery configuration, and verification status when available.
+   * Create Contact Point
    */
   async createContactPoint(
     requestParameters: CreateContactPointRequest,
@@ -3428,8 +4073,8 @@ export class V1Api extends runtime.BaseAPI {
     return ContactPointResultSchema.parse(raw);
   }
   /**
-   * Create a new AI monitor. Only AI_SIGNAL type is supported; status is required and accepts ACTIVE or DRAFT.
-   * Create monitor
+   * Create an AI monitor to track events, mentions, or topics across news and social channels. Define the objective, extraction schema, content queries, schedule, and delivery destinations, and get the monitor\'s configuration.
+   * Create Monitor
    */
   async createMonitorApi(
     requestParameters: CreateMonitorApiRequest,
@@ -3464,8 +4109,8 @@ export class V1Api extends runtime.BaseAPI {
     return MonitorResultSchema.parse(raw);
   }
   /**
-   * Create a new source group under the organization associated with the API key.
-   * Create source group
+   * Create a named collection of publisher domains for reuse in news queries and AI monitors. Supply the domains and an optional display name and description, and receive the resulting source group record with its identifier.
+   * Create Source Group
    */
   async createSourceGroup(
     requestParameters: CreateSourceGroupRequest,
@@ -3500,8 +4145,8 @@ export class V1Api extends runtime.BaseAPI {
     return SourceGroupResultSchema.parse(raw);
   }
   /**
-   * Create a new watchlist under the organization associated with the API key. A watchlist can contain up to 100 combined people and companies.
-   * Create watchlist
+   * Create a reusable watchlist of people and companies for tracking mentions in news and social content. Define entity names, identifiers, aliases, and channel-specific queries, and receive the resulting watchlist record.
+   * Create Watchlist
    */
   async createWatchlist(
     requestParameters: CreateWatchlistRequest,
@@ -3536,8 +4181,8 @@ export class V1Api extends runtime.BaseAPI {
     return WatchlistResultSchema.parse(raw);
   }
   /**
-   * Delete a contact point owned by the organization associated with the API key. Contact points with historical notifications are archived rather than hard-deleted.
-   * Delete contact point
+   * Remove a monitor notification destination from your organization using its UUID. Contact points with notification history are archived rather than deleted, and the response returns the associated contact point record.
+   * Delete Contact Point
    */
   async deleteContactPoint(
     requestParameters: DeleteContactPointRequest,
@@ -3573,8 +4218,8 @@ export class V1Api extends runtime.BaseAPI {
     return ContactPointResultSchema.parse(raw);
   }
   /**
-   * Delete a source group owned by the organization associated with the API key.
-   * Delete source group
+   * Delete a source group by its numeric ID to retire a publisher collection that is no longer needed. The response returns the associated group record, including its name, included domains, and visibility when available.
+   * Delete Source Group
    */
   async deleteSourceGroup(
     requestParameters: DeleteSourceGroupRequest,
@@ -3610,8 +4255,8 @@ export class V1Api extends runtime.BaseAPI {
     return SourceGroupResultSchema.parse(raw);
   }
   /**
-   * Delete a watchlist owned by the organization associated with the API key. A watchlist cannot be deleted if it is attached to active monitors.
-   * Delete watchlist
+   * Delete a watchlist by numeric ID to retire a collection of people and companies that is no longer needed. The associated watchlist record is returned; deletion is blocked while the list is attached to active monitors.
+   * Delete Watchlist
    */
   async deleteWatchlist(
     requestParameters: DeleteWatchlistRequest,
@@ -3647,8 +4292,8 @@ export class V1Api extends runtime.BaseAPI {
     return WatchlistResultSchema.parse(raw);
   }
   /**
-   * Retrieve a contact point by UUID. Only returns contact points owned by the organization associated with the API key. FASTN contact points are not accessible via this endpoint.
-   * Get contact point
+   * Retrieve a specific monitor notification destination by UUID to inspect its current configuration. Access its name, channel type, status, verification details, and applicable email or webhook settings when available.
+   * Get Contact Point
    */
   async getContactPoint(
     requestParameters: GetContactPointRequest,
@@ -3684,7 +4329,7 @@ export class V1Api extends runtime.BaseAPI {
     return ContactPointResultSchema.parse(raw);
   }
   /**
-   * Find additional details on a journalist by using the journalist ID found in an article response object.
+   * Retrieve a journalist profile by ID to enrich article bylines or inspect an author\'s reporting activity. Access professional details, frequently covered topics, publishers, posting frequency, and contact data when available.
    * Journalists by ID
    */
   async getJournalistById(
@@ -3721,7 +4366,7 @@ export class V1Api extends runtime.BaseAPI {
     return JournalistSchema.parse(raw);
   }
   /**
-   * Returns the authenticated account\'s current API usage and the limits that apply to it: the number of requests made in the current tracking period, the request limit, the per-second rate limit, and when the counter resets.  Optionally, pass one or more API keys via the `apiKeys` parameter to check their status. For each supplied key the response reports whether it is `valid` (exists and belongs to your account), `enabled` (a disabled key is \'off\'), and whether its `subscription` is active.  This endpoint is authenticated with your API key but is quota-exempt: calling it does **not** count against your monthly request quota and is not subject to rate limiting. It is intended for liveness/health probes and external dashboards that need to check whether an API key and subscription are active without consuming usage.
+   * Retrieve account usage, credit balances, allowances, and API key status. Access credit rates, active monitor counts, daily monitor consumption, projected credit exhaustion, and subscription details when available.
    * Limits
    */
   async getLimits(
@@ -3758,7 +4403,7 @@ export class V1Api extends runtime.BaseAPI {
     return LimitsResultSchema.parse(raw);
   }
   /**
-   * Get the recent posts of a LinkedIn company page, newest first. Each request counts against your social request quota if your plan has one, otherwise against your regular request quota.
+   * Retrieve posts from a specific LinkedIn company page using its URL, with optional article or document filters. Access post text, publication timestamps, author details, and reaction, comment, and share counts when available.
    * LinkedIn Company Posts
    */
   async getLinkedinCompanyPosts(
@@ -3796,7 +4441,7 @@ export class V1Api extends runtime.BaseAPI {
     return SocialLinkedInFeedResultSchema.parse(raw);
   }
   /**
-   * Get the recent posts, comments or reactions of a LinkedIn member, newest first. Each request counts against your social request quota if your plan has one, otherwise against your regular request quota.
+   * Retrieve activity from a specific LinkedIn member using their profile URL, selecting posts, comments, or reactions. Access activity text, related posts, author details, timestamps, and engagement counts when available.
    * LinkedIn Person Activity
    */
   async getLinkedinPersonActivity(
@@ -3834,8 +4479,8 @@ export class V1Api extends runtime.BaseAPI {
     return SocialLinkedInFeedResultSchema.parse(raw);
   }
   /**
-   * Retrieve a monitor by UUID for the organization associated with the API key.
-   * Get monitor
+   * Retrieve an AI monitor by UUID to inspect what it tracks and how it is configured. Access its current status, monitoring objective, extraction schema, content queries, schedule, watchlist, and notification destinations.
+   * Get Monitor
    */
   async getMonitorApi(
     requestParameters: GetMonitorApiRequest,
@@ -3871,8 +4516,8 @@ export class V1Api extends runtime.BaseAPI {
     return MonitorResultSchema.parse(raw);
   }
   /**
-   * Retrieve a source group by ID. Only returns source groups owned by the organization associated with the API key.
-   * Get source group
+   * Retrieve a source group by its numeric ID to inspect the publishers included in a reusable collection. Access its name, display name, description, domain list, visibility, and creation and update dates when available.
+   * Get Source Group
    */
   async getSourceGroup(
     requestParameters: GetSourceGroupRequest,
@@ -3908,11 +4553,11 @@ export class V1Api extends runtime.BaseAPI {
     return SourceGroupResultSchema.parse(raw);
   }
   /**
-   * Count matching stories by their creation time. Results can be grouped by hour, day, week, or month and filtered by supported story attributes.
+   * Measure the volume of news stories matching keywords, topics, entities, sources, or geographic filters over time. Retrieve aggregate story counts for a date range or group them by hour, day, week, or month for trend analysis.
    * Story Count Statistics
    */
   async getStoryCounts(
-    requestParameters: GetStoryCountsRequest,
+    requestParameters: GetStoryCountsRequest = {},
     initOverrides?: RequestInit | runtime.InitOverrideFunction,
   ): Promise<StatResult> {
     const params = GetStoryCountsRequestSchema.parse(requestParameters);
@@ -3945,7 +4590,7 @@ export class V1Api extends runtime.BaseAPI {
     return StatResultSchema.parse(raw);
   }
   /**
-   * Retrieve previous generated versions of stories and their evolving summaries, key points, questions, and changelogs.
+   * Retrieve past versions of news stories by cluster ID and date range to examine how coverage has evolved. Access timestamped summaries, key points, questions and answers, and recorded changes between versions when available.
    * Story History
    */
   async getStoryHistory(
@@ -3982,8 +4627,8 @@ export class V1Api extends runtime.BaseAPI {
     return StoryHistoryResultSchema.parse(raw);
   }
   /**
-   * Retrieve a watchlist by ID. Only returns watchlists owned by the organization associated with the API key.
-   * Get watchlist
+   * Retrieve a watchlist by numeric ID to inspect the people and companies it contains. Access its name, description, visibility, entity identifiers, aliases, and configured search queries across news and social channels.
+   * Get Watchlist
    */
   async getWatchlist(
     requestParameters: GetWatchlistRequest,
@@ -4019,8 +4664,46 @@ export class V1Api extends runtime.BaseAPI {
     return WatchlistResultSchema.parse(raw);
   }
   /**
-   * List contact points owned by the organization associated with the API key. Supports filtering by status and type. FASTN contact points are excluded from results.
-   * List contact points
+   * Retrieve videos from a specific YouTube channel using its handle or channel ID, ordered by recency or popularity. Access titles, descriptions, publication dates, durations, and channel and engagement data when available.
+   * YouTube Channel Videos
+   */
+  async getYoutubeChannelVideos(
+    requestParameters: GetYoutubeChannelVideosRequest = {},
+    initOverrides?: RequestInit | runtime.InitOverrideFunction,
+  ): Promise<SocialYoutubeVideoSearchResult> {
+    const params =
+      GetYoutubeChannelVideosRequestSchema.parse(requestParameters);
+    const queryParameters = runtime.buildQuery(
+      GetYoutubeChannelVideosQuerySchema.parse(params),
+      params.extraParams,
+    );
+
+    const headerParameters: runtime.HTTPHeaders = {};
+
+    if (this.configuration && this.configuration.accessToken) {
+      const token = this.configuration.accessToken;
+      const tokenString = await token("apiKeyAuth", []);
+      if (tokenString) {
+        headerParameters["Authorization"] = `Bearer ${tokenString}`;
+      }
+    }
+
+    const response = await this.request(
+      {
+        path: `/v1/social/youtube/channels/videos`,
+        method: "GET",
+        headers: headerParameters,
+        query: queryParameters,
+      },
+      initOverrides,
+    );
+
+    const raw = await response.json();
+    return SocialYoutubeVideoSearchResultSchema.parse(raw);
+  }
+  /**
+   * List your organization\'s notification destinations for AI monitors, with filters for channel type and status. Retrieve contact point IDs, names, delivery settings, current statuses, and verification details when available.
+   * List Contact Points
    */
   async listContactPoints(
     requestParameters: ListContactPointsRequest,
@@ -4056,8 +4739,8 @@ export class V1Api extends runtime.BaseAPI {
     return ContactPointListResultSchema.parse(raw);
   }
   /**
-   * List structured events emitted by a monitor. Events represent individual matches detected by the monitor (e.g. a news article matching the monitor\'s criteria) and are produced asynchronously as new content is ingested.
-   * List monitor events
+   * Retrieve individual matches generated by an AI monitor, with filters for event type and creation date. Results may include custom structured data, summaries, matched entities, related articles, and enrichment status.
+   * List Monitor Events
    */
   async listMonitorEventsApi(
     requestParameters: ListMonitorEventsApiRequest,
@@ -4096,8 +4779,8 @@ export class V1Api extends runtime.BaseAPI {
     return MonitorEventListResultSchema.parse(raw);
   }
   /**
-   * List newsletters generated for a monitor. Newsletters bundle a monitor\'s recent events into a human-readable digest and are produced on the monitor\'s configured schedule.
-   * List monitor newsletters
+   * Retrieve newsletters generated for an AI monitor, with filters for title and creation date. Access briefing content, creation and update timestamps, and associated article, story, and X post records when available.
+   * List Monitor Newsletters
    */
   async listMonitorNewslettersApi(
     requestParameters: ListMonitorNewslettersApiRequest,
@@ -4137,8 +4820,8 @@ export class V1Api extends runtime.BaseAPI {
     return MonitorNewsletterListResultSchema.parse(raw);
   }
   /**
-   * List AI-generated summaries produced for a monitor as matching content is processed.
-   * List monitor summaries
+   * Retrieve AI-generated summaries of content matched by a specific monitor, with filters for creation dates. Sort summaries by creation or update time and access their text and corresponding timestamps when available.
+   * List Monitor Summaries
    */
   async listMonitorSummariesApi(
     requestParameters: ListMonitorSummariesApiRequest,
@@ -4178,8 +4861,8 @@ export class V1Api extends runtime.BaseAPI {
     return MonitorSummaryListResultSchema.parse(raw);
   }
   /**
-   * List AI monitors for the organization associated with the API key. Excludes archived monitors by default. Use the status parameter to filter.
-   * List monitors
+   * Browse your organization\'s AI monitors by name, ID, lifecycle status, or classification type. Retrieve monitoring objectives, news and social queries, extraction schemas, schedules, and delivery destinations when configured.
+   * List Monitors
    */
   async listMonitorsApi(
     requestParameters: ListMonitorsApiRequest,
@@ -4215,8 +4898,8 @@ export class V1Api extends runtime.BaseAPI {
     return MonitorListResultSchema.parse(raw);
   }
   /**
-   * List source groups owned by the organization associated with the API key, as well as publicly visible source groups. Supports filtering by name and domain.
-   * List source groups
+   * Browse available source groups by name or publisher domain to discover reusable collections for news searches. Retrieve group identifiers, display names, descriptions, included domains, and visibility when available.
+   * List Source Groups
    */
   async listSourceGroups(
     requestParameters: ListSourceGroupsRequest,
@@ -4252,8 +4935,8 @@ export class V1Api extends runtime.BaseAPI {
     return SourceGroupListResultSchema.parse(raw);
   }
   /**
-   * List watchlists owned by the organization associated with the API key, as well as publicly visible watchlists. Supports filtering by name.
-   * List watchlists
+   * Browse available watchlists by name to discover reusable collections of people and companies. Retrieve watchlist IDs, display names, entity identifiers, aliases, and channel-specific search queries when configured.
+   * List Watchlists
    */
   async listWatchlists(
     requestParameters: ListWatchlistsRequest,
@@ -4289,8 +4972,8 @@ export class V1Api extends runtime.BaseAPI {
     return WatchlistListResultSchema.parse(raw);
   }
   /**
-   * Pause a monitor, stopping its processing pipeline.
-   * Pause monitor
+   * Pause an AI monitor by UUID to suspend monitoring without discarding its configuration. The response returns the monitor record, including its status and monitoring criteria, so you can resume it via the activation endpoint.
+   * Pause Monitor
    */
   async pauseMonitorApi(
     requestParameters: PauseMonitorApiRequest,
@@ -4326,8 +5009,8 @@ export class V1Api extends runtime.BaseAPI {
     return MonitorResultSchema.parse(raw);
   }
   /**
-   * Resolve source groups by name. For each name, returns the organization\'s private source group if one exists, otherwise falls back to the matching public source group.
-   * Resolve source groups
+   * Resolve source group names into their associated publisher collections without browsing the full directory. Retrieve matching group IDs, domain lists, descriptions, and display names, with private groups taking precedence.
+   * Resolve Source Groups
    */
   async resolveSourceGroups(
     requestParameters: ResolveSourceGroupsRequest = {},
@@ -4363,8 +5046,8 @@ export class V1Api extends runtime.BaseAPI {
     return SourceGroupResolveResultSchema.parse(raw);
   }
   /**
-   * Resolve watchlists by name. For each name, returns the organization\'s private watchlist if one exists, otherwise falls back to the matching public watchlist.
-   * Resolve watchlists
+   * Resolve watchlist names into their associated collections of people and companies in a single request. Retrieve matching IDs, entity details, aliases, and channel-specific queries, with private watchlists taking precedence.
+   * Resolve Watchlists
    */
   async resolveWatchlists(
     requestParameters: ResolveWatchlistsRequest = {},
@@ -4400,8 +5083,8 @@ export class V1Api extends runtime.BaseAPI {
     return WatchlistResolveResultSchema.parse(raw);
   }
   /**
-   * Search and filter all news articles available via the Perigon API. The result includes a list of individual articles that were matched to your specific criteria.
-   * All Articles
+   * Search individual news articles by keyword, source, date, topic, entity, or location. Retrieve content, URLs, summaries, sentiment, people, companies, and other enriched data. Availability varies by source and plan.
+   * Articles
    */
   async searchArticles(
     requestParameters: SearchArticlesRequest = {},
@@ -4437,7 +5120,7 @@ export class V1Api extends runtime.BaseAPI {
     return QuerySearchResultSchema.parse(raw);
   }
   /**
-   * Browse or search for companies Perigon tracks using name, domain, ticker symbol, industry, and more. Supports Boolean search logic and filtering by metadata such as country, exchange, employee count, and IPO date.
+   * Search companies by name, domain, or stock ticker and filter by industry, country, or employee count. Retrieve company IDs, business profiles, leadership, revenue, industry codes, and stock listings when available.
    * Companies
    */
   async searchCompanies(
@@ -4474,7 +5157,44 @@ export class V1Api extends runtime.BaseAPI {
     return CompanySearchResultSchema.parse(raw);
   }
   /**
-   * Search journalists using broad search attributes. Our database contains over 230,000 journalists from around the world and is refreshed frequently.
+   * Search Instagram posts and Reels across captions, transcripts, on-screen text, and hashtags, or by account handle. Retrieve matching posts with creator details, text excerpts, and engagement metrics when available.
+   * Instagram Posts
+   */
+  async searchInstagramPosts(
+    requestParameters: SearchInstagramPostsRequest = {},
+    initOverrides?: RequestInit | runtime.InitOverrideFunction,
+  ): Promise<SocialInstagramPostSearchResult> {
+    const params = SearchInstagramPostsRequestSchema.parse(requestParameters);
+    const queryParameters = runtime.buildQuery(
+      SearchInstagramPostsQuerySchema.parse(params),
+      params.extraParams,
+    );
+
+    const headerParameters: runtime.HTTPHeaders = {};
+
+    if (this.configuration && this.configuration.accessToken) {
+      const token = this.configuration.accessToken;
+      const tokenString = await token("apiKeyAuth", []);
+      if (tokenString) {
+        headerParameters["Authorization"] = `Bearer ${tokenString}`;
+      }
+    }
+
+    const response = await this.request(
+      {
+        path: `/v1/social/instagram/posts`,
+        method: "GET",
+        headers: headerParameters,
+        query: queryParameters,
+      },
+      initOverrides,
+    );
+
+    const raw = await response.json();
+    return SocialInstagramPostSearchResultSchema.parse(raw);
+  }
+  /**
+   * Discover journalists by name, publication, coverage topic, location, or publishing activity. Retrieve journalist IDs, professional profiles, coverage statistics, social links, and email addresses where available.
    * Journalists
    */
   async searchJournalists(
@@ -4511,7 +5231,7 @@ export class V1Api extends runtime.BaseAPI {
     return JournalistSearchResultSchema.parse(raw);
   }
   /**
-   * Search public LinkedIn posts by keyword. Each request counts against your social request quota if your plan has one, otherwise against your regular request quota.
+   * Search LinkedIn posts by keyword, with filters for publication period, content type, and author title. Sort by relevance or recency and retrieve post text, author profiles, publication dates, and engagement metrics.
    * LinkedIn Posts
    */
   async searchLinkedinPosts(
@@ -4548,7 +5268,7 @@ export class V1Api extends runtime.BaseAPI {
     return SocialLinkedInPostSearchResultSchema.parse(raw);
   }
   /**
-   * Search and retrieve additional information on known persons that exist within Perigon\'s entity database and as referenced in any article response object. Our database contains over 650,000 people from around the world and is refreshed frequently. People data is derived from Wikidata and includes a wikidataId field that can be used to lookup even more information on Wikidata\'s website.
+   * Search people by name, occupation, or Wikidata ID to identify individuals referenced in news coverage. Retrieve biographical profiles, aliases, occupations, positions, and identifiers for entity-based news searches.
    * People
    */
   async searchPeople(
@@ -4585,7 +5305,44 @@ export class V1Api extends runtime.BaseAPI {
     return PeopleSearchResultSchema.parse(raw);
   }
   /**
-   * Search Reddit posts, optionally within a single subreddit. Each request counts against your social request quota if your plan has one, otherwise against your regular request quota.
+   * Search podcast episodes across spoken transcripts, titles, and descriptions, with filters for dates, language, or guest presence. Retrieve episode summaries, matching excerpts, hosts, guests, and audio links when available.
+   * Podcast Episodes
+   */
+  async searchPodcastEpisodes(
+    requestParameters: SearchPodcastEpisodesRequest,
+    initOverrides?: RequestInit | runtime.InitOverrideFunction,
+  ): Promise<SocialPodcastEpisodeSearchResult> {
+    const params = SearchPodcastEpisodesRequestSchema.parse(requestParameters);
+    const queryParameters = runtime.buildQuery(
+      SearchPodcastEpisodesQuerySchema.parse(params),
+      params.extraParams,
+    );
+
+    const headerParameters: runtime.HTTPHeaders = {};
+
+    if (this.configuration && this.configuration.accessToken) {
+      const token = this.configuration.accessToken;
+      const tokenString = await token("apiKeyAuth", []);
+      if (tokenString) {
+        headerParameters["Authorization"] = `Bearer ${tokenString}`;
+      }
+    }
+
+    const response = await this.request(
+      {
+        path: `/v1/social/podcasts/episodes`,
+        method: "GET",
+        headers: headerParameters,
+        query: queryParameters,
+      },
+      initOverrides,
+    );
+
+    const raw = await response.json();
+    return SocialPodcastEpisodeSearchResultSchema.parse(raw);
+  }
+  /**
+   * Search Reddit posts by keyword across communities or within a subreddit, with sorting by relevance, recency, or popularity. Retrieve post text, authors, community details, scores, and engagement counts when available.
    * Reddit Posts
    */
   async searchRedditPosts(
@@ -4622,7 +5379,7 @@ export class V1Api extends runtime.BaseAPI {
     return SocialRedditPostSearchResultSchema.parse(raw);
   }
   /**
-   * Search and filter the 200,000+ media sources available via the Perigon API. The result includes a list of individual media sources that were matched to your specific criteria.
+   * Search news media sources by name, domain, coverage topic, location, or audience size. Retrieve source profiles with publishing activity, traffic estimates, coverage statistics, topical coverage data, and bias ratings.
    * Sources
    */
   async searchSources(
@@ -4659,7 +5416,7 @@ export class V1Api extends runtime.BaseAPI {
     return SourceSearchResultSchema.parse(raw);
   }
   /**
-   * Track evolving narratives and top news headlines with the \'**Stories**\' endpoint — it returns structured clusters of related articles with summaries, key points, sentiment scores, and metadata on top people, companies, topics, countries, and categories. Use it to monitor how news stories develop over time, who and what they impact, and where they\'re gaining traction globally.  Each story represents a cluster of related articles grouped during processing. Articles are assigned to a single story, identified by the `clusterId` field. Once a story reaches five articles, a story title is automatically generated based on its content. Stories update as new coverage is processed and key details evolve.  To fetch all articles within a specific story, query the `/articles/all` endpoint using the `clusterId` parameter.
+   * Search clusters of articles covering the same news story or event. Filter by keyword, topic, entity, location, or date and retrieve AI-generated summaries, key points, coverage statistics, and aggregate sentiment scores.
    * Stories
    */
   async searchStories(
@@ -4696,7 +5453,7 @@ export class V1Api extends runtime.BaseAPI {
     return StorySearchResultSchema.parse(raw);
   }
   /**
-   * Produce one concise summary from up to 100 articles matching the supplied filters. Use the prompt and summarization fields to control which insights are highlighted. When method is CLUSTERS, article-only parameters such as articleId, page, sortBy, watchlist, reprintGroupId, exclusion filters, prefixTaxonomy, and highlighting options are ignored.
+   * Generate an AI-written summary of news coverage matching your search criteria, using articles or articles selected from stories. Customize the prompt, model, and source fields, and receive the summary and article records.
    * Search Summarizer
    */
   async searchSummarizer(
@@ -4735,7 +5492,44 @@ export class V1Api extends runtime.BaseAPI {
     return SummarySearchResultSchema.parse(raw);
   }
   /**
-   * Search through all available Topics that exist within the Perigon Database.
+   * Search TikTok posts across captions, transcripts, on-screen text, and hashtags, or by account handle. Retrieve matching videos and photo posts with creator details, text excerpts, and engagement metrics when available.
+   * TikTok Posts
+   */
+  async searchTiktokPosts(
+    requestParameters: SearchTiktokPostsRequest = {},
+    initOverrides?: RequestInit | runtime.InitOverrideFunction,
+  ): Promise<SocialTikTokPostSearchResult> {
+    const params = SearchTiktokPostsRequestSchema.parse(requestParameters);
+    const queryParameters = runtime.buildQuery(
+      SearchTiktokPostsQuerySchema.parse(params),
+      params.extraParams,
+    );
+
+    const headerParameters: runtime.HTTPHeaders = {};
+
+    if (this.configuration && this.configuration.accessToken) {
+      const token = this.configuration.accessToken;
+      const tokenString = await token("apiKeyAuth", []);
+      if (tokenString) {
+        headerParameters["Authorization"] = `Bearer ${tokenString}`;
+      }
+    }
+
+    const response = await this.request(
+      {
+        path: `/v1/social/tiktok/posts`,
+        method: "GET",
+        headers: headerParameters,
+        query: queryParameters,
+      },
+      initOverrides,
+    );
+
+    const raw = await response.json();
+    return SocialTikTokPostSearchResultSchema.parse(raw);
+  }
+  /**
+   * Discover topic labels used to classify news articles and stories by name, category, or subcategory. Retrieve topic identifiers, names, and category labels to populate topic selectors or construct structured news queries.
    * Topics
    */
   async searchTopics(
@@ -4772,7 +5566,7 @@ export class V1Api extends runtime.BaseAPI {
     return TopicSearchResultSchema.parse(raw);
   }
   /**
-   * Search and filter all Wikipedia pages available via the Perigon API. The result includes a list of individual pages that were matched to your specific criteria.
+   * Search Wikipedia pages by keyword, category, entity ID, revision date, or pageview count. Retrieve page summaries, structured sections, references, external links, and Wikidata metadata for matching pages when available.
    * Wikipedia
    */
   async searchWikipedia(
@@ -4809,7 +5603,7 @@ export class V1Api extends runtime.BaseAPI {
     return WikipediaSearchResultSchema.parse(raw);
   }
   /**
-   * Search recent posts on X (Twitter). Each request counts against your social request quota if your plan has one, otherwise against your regular request quota.
+   * Search posts on X using keywords, hashtags, account operators, or exact phrases, and select top, latest, or media results. Retrieve post text, author handles, timestamps, media links, and engagement metrics when available.
    * X Posts
    */
   async searchXPosts(
@@ -4846,8 +5640,45 @@ export class V1Api extends runtime.BaseAPI {
     return SocialXPostSearchResultSchema.parse(raw);
   }
   /**
-   * Partially update a contact point owned by the organization associated with the API key. Only provided fields will be updated.
-   * Update contact point
+   * Search YouTube videos and Shorts by keyword, with filters for region, upload period, and regular video duration. Retrieve video URLs, titles, view counts, and additional metadata depending on the selected content type.
+   * YouTube Videos
+   */
+  async searchYoutubeVideos(
+    requestParameters: SearchYoutubeVideosRequest,
+    initOverrides?: RequestInit | runtime.InitOverrideFunction,
+  ): Promise<SocialYoutubeVideoSearchResult> {
+    const params = SearchYoutubeVideosRequestSchema.parse(requestParameters);
+    const queryParameters = runtime.buildQuery(
+      SearchYoutubeVideosQuerySchema.parse(params),
+      params.extraParams,
+    );
+
+    const headerParameters: runtime.HTTPHeaders = {};
+
+    if (this.configuration && this.configuration.accessToken) {
+      const token = this.configuration.accessToken;
+      const tokenString = await token("apiKeyAuth", []);
+      if (tokenString) {
+        headerParameters["Authorization"] = `Bearer ${tokenString}`;
+      }
+    }
+
+    const response = await this.request(
+      {
+        path: `/v1/social/youtube/videos`,
+        method: "GET",
+        headers: headerParameters,
+        query: queryParameters,
+      },
+      initOverrides,
+    );
+
+    const raw = await response.json();
+    return SocialYoutubeVideoSearchResultSchema.parse(raw);
+  }
+  /**
+   * Update the name, status, or webhook URL of an existing monitor notification destination identified by UUID. The response includes the contact point\'s current delivery configuration and verification details when available.
+   * Update Contact Point
    */
   async updateContactPoint(
     requestParameters: UpdateContactPointRequest,
@@ -4885,8 +5716,8 @@ export class V1Api extends runtime.BaseAPI {
     return ContactPointResultSchema.parse(raw);
   }
   /**
-   * Partially update a monitor. Only provided fields are modified. Use /activate, /pause, or DELETE to change monitor status.
-   * Update monitor
+   * Modify an existing AI monitor\'s objective, classification, extraction schema, content queries, schedule, or notification destinations. The response returns its configuration; use dedicated actions to change lifecycle status.
+   * Update Monitor
    */
   async updateMonitorApi(
     requestParameters: UpdateMonitorApiRequest,
@@ -4924,8 +5755,8 @@ export class V1Api extends runtime.BaseAPI {
     return MonitorResultSchema.parse(raw);
   }
   /**
-   * Partially update a source group owned by the organization associated with the API key. Only provided fields will be updated.
-   * Update source group
+   * Update an existing source group by numeric ID to revise the publisher collection used in searches or monitors. Change its name, display name, description, or domain list and receive the resulting source group record.
+   * Update Source Group
    */
   async updateSourceGroup(
     requestParameters: UpdateSourceGroupRequest,
@@ -4963,8 +5794,8 @@ export class V1Api extends runtime.BaseAPI {
     return SourceGroupResultSchema.parse(raw);
   }
   /**
-   * Partially update a watchlist owned by the organization associated with the API key. Only provided fields will be updated.
-   * Update watchlist
+   * Update an existing watchlist to revise its collection of people and companies or its display settings. Change entity identifiers, aliases, and channel-specific search queries and receive the resulting watchlist record.
+   * Update Watchlist
    */
   async updateWatchlist(
     requestParameters: UpdateWatchlistRequest,
@@ -5002,8 +5833,8 @@ export class V1Api extends runtime.BaseAPI {
     return WatchlistResultSchema.parse(raw);
   }
   /**
-   * Perform a natural language search over news articles from the past 6 months using semantic relevance. The result includes a list of articles most closely matched to your query intent.
-   * News (Vector)
+   * Find news articles by semantic relevance to a natural-language prompt, with filters for dates, publishers, topics, or entities. Retrieve scored article results with summaries and enriched metadata when available.
+   * Articles (Vector)
    */
   async vectorSearchArticles(
     requestParameters: VectorSearchArticlesRequest,
@@ -5038,7 +5869,7 @@ export class V1Api extends runtime.BaseAPI {
     return ArticlesVectorSearchResultSchema.parse(raw);
   }
   /**
-   * Perform a natural language search over Wikipedia pages using semantic relevance. The result includes a list of page sections most closely matched to your query intent.
+   * Find relevant Wikipedia page sections using a natural-language prompt and optional entity, revision date, or pageview filters. Retrieve scored matches with section text, page titles, and Wikidata identifiers when available.
    * Wikipedia (Vector)
    */
   async vectorSearchWikipedia(

@@ -259,6 +259,28 @@ function pinDiscriminatorValues(spec: OpenApiSpec): string[] {
   return pinned;
 }
 
+const DEPRECATED_SCHEMA_ALIASES: Record<string, string[]> = {
+  SocialQueryValue: [
+    "SignalLinkedInQueryKeyword",
+    "SignalRedditQueryQuery",
+    "SignalXQueryQuery",
+  ],
+};
+
+function attachDeprecatedAliases(spec: OpenApiSpec): number {
+  const schemas = spec.components?.schemas ?? {};
+  let attached = 0;
+  for (const [schemaName, aliases] of Object.entries(
+    DEPRECATED_SCHEMA_ALIASES,
+  )) {
+    const schema = schemas[schemaName];
+    if (!schema) continue;
+    schema["x-deprecated-aliases"] = aliases;
+    attached += aliases.length;
+  }
+  return attached;
+}
+
 function pruneOrphanSchemas(spec: OpenApiSpec): string[] {
   const schemas = spec.components?.schemas;
   if (!schemas) return [];
@@ -341,6 +363,7 @@ async function main(): Promise<void> {
 
   const pruned = pruneOrphanSchemas(spec);
   const pinned = pinDiscriminatorValues(spec);
+  const aliases = attachDeprecatedAliases(spec);
 
   mkdirSync(dirname(OUTPUT_PATH), { recursive: true });
   writeFileSync(OUTPUT_PATH, JSON.stringify(spec, null, 2), "utf-8");
@@ -348,7 +371,8 @@ async function main(): Promise<void> {
     `✅ Wrote preprocessed spec to ${OUTPUT_PATH} ` +
       `(${applied} field(s) hidden, ${excluded.length} path(s) excluded, ` +
       `${pruned.length} orphan schema(s) pruned, ` +
-      `${pinned.length} discriminator(s) pinned)`,
+      `${pinned.length} discriminator(s) pinned, ` +
+      `${aliases} deprecated alias(es) attached)`,
   );
 }
 

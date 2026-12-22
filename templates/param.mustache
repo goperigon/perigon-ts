@@ -4,10 +4,10 @@
  * @required
  {{/required}}
  */
-{{paramName}}: {{#isEnum}}
+{{paramName}}: {{#isArray}}
+z.array({{#isEnum}}
 {{operationIdCamelCase}}{{enumName}}Schema
-{{/isEnum}}{{^isEnum}}{{#isArray}}
-z.array({{#items}}{{#isEnum}}
+{{/isEnum}}{{^isEnum}}{{#items}}{{#isEnum}}
 z.enum([{{#allowableValues}}{{#enumVars}}{{{value}}}{{^-last}}, {{/-last}}{{/enumVars}}{{/allowableValues}}])
 {{/isEnum}}{{^isEnum}}{{#isString}}
 z.string()
@@ -26,9 +26,9 @@ z.number()
 {{/isDecimal}}{{^isDecimal}}{{#isBoolean}}
 z.boolean()
 {{/isBoolean}}{{^isBoolean}}{{#isDateTimeType}}
-z.date()
+z.union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })]).transform(val => val instanceof Date ? val : new Date(val))
 {{/isDateTimeType}}{{^isDateTimeType}}{{#isDateType}}
-z.date()
+z.union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })]).transform(val => val instanceof Date ? val : new Date(val))
 {{/isDateType}}{{^isDateType}}{{#isPrimitiveType}}
 z.unknown()
 {{/isPrimitiveType}}{{^isPrimitiveType}}{{#dataType}}
@@ -37,11 +37,13 @@ Models.{{dataType}}Schema
 z.unknown()
 {{/dataType}}{{/isPrimitiveType}}{{/isDateType}}{{/isDateTimeType}}{{/isBoolean}}{{/isDecimal}}{{/isDouble}}{{/isFloat}}{{/isLong}}{{/isInteger}}{{/isNumber}}{{/isString}}{{/isEnum}}{{/items}}{{^items}}
 z.unknown()
-{{/items}})
-{{/isArray}}{{^isArray}}{{#isDateTimeType}}
-z.date()
+{{/items}}{{/isEnum}})
+{{/isArray}}{{^isArray}}{{#isEnum}}
+{{operationIdCamelCase}}{{enumName}}Schema
+{{/isEnum}}{{^isEnum}}{{#isDateTimeType}}
+z.union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })]).transform(val => val instanceof Date ? val : new Date(val))
 {{/isDateTimeType}}{{^isDateTimeType}}{{#isDateType}}
-z.date()
+z.union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })]).transform(val => val instanceof Date ? val : new Date(val))
 {{/isDateType}}{{^isDateType}}{{#isString}}
 z.string()
 {{/isString}}{{^isString}}{{#isNumber}}
@@ -64,4 +66,4 @@ z.unknown()
 Models.{{dataType}}Schema
 {{/dataType}}{{^dataType}}
 z.unknown()
-{{/dataType}}{{/isPrimitiveType}}{{/isBoolean}}{{/isDecimal}}{{/isDouble}}{{/isFloat}}{{/isLong}}{{/isInteger}}{{/isNumber}}{{/isString}}{{/isDateType}}{{/isDateTimeType}}{{/isArray}}{{/isEnum}}{{^required}}.optional(){{/required}}{{#isNullable}}.nullable(){{/isNullable}}
+{{/dataType}}{{/isPrimitiveType}}{{/isBoolean}}{{/isDecimal}}{{/isDouble}}{{/isFloat}}{{/isLong}}{{/isInteger}}{{/isNumber}}{{/isString}}{{/isDateType}}{{/isDateTimeType}}{{/isEnum}}{{/isArray}}{{^required}}.optional(){{/required}}{{#isNullable}}.nullable(){{/isNullable}}
