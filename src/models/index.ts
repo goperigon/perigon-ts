@@ -4400,3 +4400,33 @@ export const WikipediaVectorSearchResultSchema = z.object({
 export type WikipediaVectorSearchResult = z.infer<
   typeof WikipediaVectorSearchResultSchema
 >;
+
+/**
+ * @deprecated Use {@link SocialQueryValueSchema} instead.
+ */
+export const SignalLinkedInQueryKeywordSchema = SocialQueryValueSchema;
+
+/**
+ * @deprecated Use {@link SocialQueryValue} instead.
+ */
+export type SignalLinkedInQueryKeyword = SocialQueryValue;
+
+/**
+ * @deprecated Use {@link SocialQueryValueSchema} instead.
+ */
+export const SignalRedditQueryQuerySchema = SocialQueryValueSchema;
+
+/**
+ * @deprecated Use {@link SocialQueryValue} instead.
+ */
+export type SignalRedditQueryQuery = SocialQueryValue;
+
+/**
+ * @deprecated Use {@link SocialQueryValueSchema} instead.
+ */
+export const SignalXQueryQuerySchema = SocialQueryValueSchema;
+
+/**
+ * @deprecated Use {@link SocialQueryValue} instead.
+ */
+export type SignalXQueryQuery = SocialQueryValue;

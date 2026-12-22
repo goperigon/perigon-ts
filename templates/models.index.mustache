@@ -22,3 +22,19 @@ import { z } from 'zod';
 {{/isEnum}}
 {{/model}}
 {{/models}}
+{{#models}}
+{{#model}}
+{{#vendorExtensions.x-deprecated-aliases}}
+/**
+ * @deprecated Use {@link {{classname}}Schema} instead.
+ */
+export const {{.}}Schema = {{classname}}Schema;
+
+/**
+ * @deprecated Use {@link {{classname}}} instead.
+ */
+export type {{.}} = {{classname}};
+
+{{/vendorExtensions.x-deprecated-aliases}}
+{{/model}}
+{{/models}}

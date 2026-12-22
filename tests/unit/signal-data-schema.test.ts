@@ -7,10 +7,17 @@ import {
   SignalApiUpdateBodySchema,
   SignalEventDtoSchema,
   SignalInstagramQuerySchema,
+  SignalLinkedInQueryKeywordSchema,
   SignalMonitoringPlanDataSchemaSchema,
+  SignalRedditQueryQuerySchema,
+  SignalXQueryQuerySchema,
+  SocialQueryValueSchema,
   SummaryBodySchema,
   V1Api,
+  type SignalLinkedInQueryKeyword,
   type SignalMonitoringPlanDataSchema,
+  type SignalRedditQueryQuery,
+  type SignalXQueryQuery,
 } from "../../src";
 
 const dataSchema: SignalMonitoringPlanDataSchema = {
@@ -279,5 +286,19 @@ describe("signal monitoring data schema", () => {
       prompt: "ai",
       pubDateFrom: "2026-01-01T00:00:00.000Z",
     });
+  });
+
+  it("preserves deprecated social query schema and type aliases", () => {
+    const linkedIn: SignalLinkedInQueryKeyword = "ai";
+    const reddit: SignalRedditQueryQuery = ["ai", "ml"];
+    const x: SignalXQueryQuery = "perigon";
+
+    expect(SignalLinkedInQueryKeywordSchema).toBe(SocialQueryValueSchema);
+    expect(SignalRedditQueryQuerySchema).toBe(SocialQueryValueSchema);
+    expect(SignalXQueryQuerySchema).toBe(SocialQueryValueSchema);
+
+    expect(SignalLinkedInQueryKeywordSchema.parse(linkedIn)).toBe("ai");
+    expect(SignalRedditQueryQuerySchema.parse(reddit)).toEqual(["ai", "ml"]);
+    expect(SignalXQueryQuerySchema.parse(x)).toBe("perigon");
   });
 });
