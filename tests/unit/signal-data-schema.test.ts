@@ -1,9 +1,14 @@
 import {
   ArraySpecSchema,
   BooleanSpecSchema,
+  ComplexAllEndpointQuerySchema,
   Configuration,
+  ScheduleIntervalSchema,
   SignalApiUpdateBodySchema,
+  SignalEventDtoSchema,
+  SignalInstagramQuerySchema,
   SignalMonitoringPlanDataSchemaSchema,
+  SummaryBodySchema,
   V1Api,
   type SignalMonitoringPlanDataSchema,
 } from "../../src";
@@ -168,5 +173,111 @@ describe("signal monitoring data schema", () => {
       false,
     );
     expect(new URL(requests[3]!.url).searchParams.has("splitBy")).toBe(false);
+  });
+
+  it("handles array-of-enum fields/params, offset datetimes, Date/string inputs, and empty arrays", async () => {
+    expect(
+      ScheduleIntervalSchema.parse({
+        scheduleType: "WEEKLY",
+        days: ["MONDAY", "WEDNESDAY"],
+      }).days,
+    ).toEqual(["MONDAY", "WEDNESDAY"]);
+    expect(
+      ScheduleIntervalSchema.safeParse({
+        scheduleType: "WEEKLY",
+        days: "MONDAY",
+      }).success,
+    ).toBe(false);
+    expect(
+      SignalInstagramQuerySchema.parse({
+        version: 1,
+        searchFields: ["CAPTION", "TRANSCRIPT"],
+      }).searchFields,
+    ).toEqual(["CAPTION", "TRANSCRIPT"]);
+    expect(
+      ComplexAllEndpointQuerySchema.parse({ qfield: ["title", "content"] })
+        .qfield,
+    ).toEqual(["title", "content"]);
+    expect(
+      SummaryBodySchema.parse({ summarizeFields: ["TITLE", "SUMMARY"] })
+        .summarizeFields,
+    ).toEqual(["TITLE", "SUMMARY"]);
+
+    // Offset timestamps (non-Z) parse into Date on response schemas
+    const parsedEvent = SignalEventDtoSchema.parse({
+      createdAt: "2026-01-01T12:00:00+02:00",
+      eventDate: "2026-01-01T10:00:00-05:00",
+      data: { url: "https://example.com", count: 3, tags: ["a"] },
+    });
+    expect(parsedEvent.createdAt?.toISOString()).toBe(
+      "2026-01-01T10:00:00.000Z",
+    );
+    expect(parsedEvent.eventDate?.toISOString()).toBe(
+      "2026-01-01T15:00:00.000Z",
+    );
+
+    const requests: Array<{ url: string; body?: unknown }> = [];
+    const api = new V1Api(
+      new Configuration({
+        apiKey: "test-key",
+        fetchApi: async (url, init) => {
+          requests.push({
+            url: String(url),
+            body: init?.body ? JSON.parse(String(init.body)) : undefined,
+          });
+          return new Response("{}", {
+            status: 200,
+            headers: { "content-type": "application/json" },
+          });
+        },
+      }),
+    );
+
+    await api
+      .listMonitorsApi({
+        sortBy: "createdAt",
+        sortOrder: "desc",
+        status: ["ACTIVE", "STOPPED"],
+      })
+      .catch(() => undefined);
+    await api
+      .searchInstagramPosts({
+        keywords: ["ai"],
+        searchFields: ["CAPTION", "HASHTAGS"],
+      })
+      .catch(() => undefined);
+    await api
+      .searchArticles({
+        from: "2026-01-01T12:00:00+02:00",
+        source: [],
+      })
+      .catch(() => undefined);
+    await api.searchArticles({ source: [] }).catch(() => undefined);
+    await api
+      .vectorSearchArticles({
+        articleSearchParams: {
+          prompt: "ai",
+          pubDateFrom: new Date("2026-01-01T00:00:00Z"),
+        },
+      })
+      .catch(() => undefined);
+
+    expect(new URL(requests[0]!.url).searchParams.getAll("status")).toEqual([
+      "ACTIVE",
+      "STOPPED",
+    ]);
+    expect(
+      new URL(requests[1]!.url).searchParams.getAll("searchFields"),
+    ).toEqual(["CAPTION", "HASHTAGS"]);
+    const articlesUrl = new URL(requests[2]!.url);
+    expect(articlesUrl.searchParams.get("from")).toBe(
+      "2026-01-01T10:00:00.000Z",
+    );
+    expect(articlesUrl.searchParams.has("source")).toBe(false);
+    expect(requests[3]!.url).toBe("https://api.perigon.io/v1/articles/all");
+    expect(requests[4]!.body).toMatchObject({
+      prompt: "ai",
+      pubDateFrom: "2026-01-01T00:00:00.000Z",
+    });
   });
 });

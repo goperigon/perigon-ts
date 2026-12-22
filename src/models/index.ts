@@ -88,16 +88,16 @@ export const CreditSummaryDtoSchema = z.object({
    * Start of the current credit period.
    */
   periodStart: z
-    .union([z.iso.date(), z.iso.datetime()])
-    .transform((val) => new Date(val))
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
     .optional()
     .nullable(),
   /**
    * When the allowance resets. Absent when it isn't known yet.
    */
   resetAt: z
-    .union([z.iso.date(), z.iso.datetime()])
-    .transform((val) => new Date(val))
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
     .optional()
     .nullable(),
   /**
@@ -116,8 +116,8 @@ export const CreditSummaryDtoSchema = z.object({
    * When the credits run out at the current pace (monitors plus the last 7 days of requests). Absent when nothing is being spent or the credits already ran out.
    */
   projectedRunOutAt: z
-    .union([z.iso.date(), z.iso.datetime()])
-    .transform((val) => new Date(val))
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
     .optional()
     .nullable(),
   /**
@@ -157,32 +157,32 @@ export const ApiLimitsDtoSchema = z.object({
    * Start of the current tracking period.
    */
   since: z
-    .union([z.iso.date(), z.iso.datetime()])
-    .transform((val) => new Date(val))
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
     .optional()
     .nullable(),
   /**
    * Timestamp of the last billable request.
    */
   lastMadeAt: z
-    .union([z.iso.date(), z.iso.datetime()])
-    .transform((val) => new Date(val))
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
     .optional()
     .nullable(),
   /**
    * When the request counter resets to zero.
    */
   resetAt: z
-    .union([z.iso.date(), z.iso.datetime()])
-    .transform((val) => new Date(val))
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
     .optional()
     .nullable(),
   /**
    * Date the API subscription is scheduled to be cancelled. Absent when the subscription is not set to cancel.
    */
   subscriptionCancelAt: z
-    .union([z.iso.date(), z.iso.datetime()])
-    .transform((val) => new Date(val))
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
     .optional()
     .nullable(),
   /**
@@ -1502,16 +1502,16 @@ export const ArticleSearchParamsSchema = z.object({
    * 'pubDateFrom' filter, will search articles published after the specified date, the date could be passed as ISO or 'yyyy-mm-dd'. Date time in ISO format, ie. 2024-01-01T00:00:00 - Default: Only articles with a pubDate within the last 30 days of the request
    */
   pubDateFrom: z
-    .union([z.iso.date(), z.iso.datetime()])
-    .transform((val) => new Date(val))
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
     .optional()
     .nullable(),
   /**
    * 'pubDateTo' filter, will search articles published before the specified date, the date could be passed as ISO or 'yyyy-mm-dd'. Date time in ISO format, ie. 2024-01-01T00:00:00
    */
   pubDateTo: z
-    .union([z.iso.date(), z.iso.datetime()])
-    .transform((val) => new Date(val))
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
     .optional()
     .nullable(),
   /**
@@ -1997,7 +1997,7 @@ export const ComplexAllEndpointQuerySchema = z.object({
    */
   type: z.enum(["all", "local", "world"]).optional().nullable(),
   qfield: z
-    .enum(["title", "description", "content", "summary"])
+    .array(z.enum(["title", "description", "content", "summary"]))
     .optional()
     .nullable(),
 });
@@ -2015,16 +2015,16 @@ export const ContactPointApiDtoSchema = z.object({
    * Date and time the contact point was created, in ISO 8601 format.
    */
   createdAt: z
-    .union([z.iso.date(), z.iso.datetime()])
-    .transform((val) => new Date(val))
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
     .optional()
     .nullable(),
   /**
    * Date and time the contact point was last updated, in ISO 8601 format.
    */
   updatedAt: z
-    .union([z.iso.date(), z.iso.datetime()])
-    .transform((val) => new Date(val))
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
     .optional()
     .nullable(),
   /**
@@ -2058,8 +2058,8 @@ export const ContactPointApiDtoSchema = z.object({
    * Date and time the contact point was verified, in ISO 8601 format.
    */
   verifiedAt: z
-    .union([z.iso.date(), z.iso.datetime()])
-    .transform((val) => new Date(val))
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
     .optional()
     .nullable(),
   verified: z.boolean().optional().nullable(),
@@ -2447,39 +2447,6 @@ export type SignalArticlePartialDto = z.infer<
   typeof SignalArticlePartialDtoSchema
 >;
 
-export const XPostMediaItemSchema = z.object({
-  mediaUrlHttps: z.string(),
-});
-
-export type XPostMediaItem = z.infer<typeof XPostMediaItemSchema>;
-
-export const XPostMediaSchema = z.object({
-  photo: z.array(XPostMediaItemSchema).optional().nullable(),
-  video: z.array(XPostMediaItemSchema).optional().nullable(),
-});
-
-export type XPostMedia = z.infer<typeof XPostMediaSchema>;
-
-export const XPostSchema = z.object({
-  screenName: z.string(),
-  text: z.string(),
-  lang: z.string(),
-  createdAt: z
-    .union([z.iso.date(), z.iso.datetime()])
-    .transform((val) => new Date(val)),
-  avatarUrl: z.string().optional().nullable(),
-  views: z.number().optional().nullable(),
-  favorites: z.number().optional().nullable(),
-  replies: z.number().optional().nullable(),
-  quotes: z.number().optional().nullable(),
-  bookmarks: z.number().optional().nullable(),
-  media: XPostMediaSchema,
-  xReposts: z.number().optional().nullable(),
-  xPostId: z.string().optional().nullable(),
-});
-
-export type XPost = z.infer<typeof XPostSchema>;
-
 export const SignalEventDtoSchema = z.object({
   /**
    * Unique identifier for the monitor event.
@@ -2489,24 +2456,24 @@ export const SignalEventDtoSchema = z.object({
    * Date and time the event was created, in ISO 8601 format.
    */
   createdAt: z
-    .union([z.iso.date(), z.iso.datetime()])
-    .transform((val) => new Date(val))
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
     .optional()
     .nullable(),
   /**
    * Date and time the event was last updated, in ISO 8601 format.
    */
   updatedAt: z
-    .union([z.iso.date(), z.iso.datetime()])
-    .transform((val) => new Date(val))
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
     .optional()
     .nullable(),
   /**
    * Date and time the detected event occurred, in ISO 8601 format when available.
    */
   eventDate: z
-    .union([z.iso.date(), z.iso.datetime()])
-    .transform((val) => new Date(val))
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
     .optional()
     .nullable(),
   /**
@@ -2541,16 +2508,16 @@ export const SignalEventDtoSchema = z.object({
    * Date and time enrichment is scheduled to run, in ISO 8601 format.
    */
   fillbotScheduleAt: z
-    .union([z.iso.date(), z.iso.datetime()])
-    .transform((val) => new Date(val))
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
     .optional()
     .nullable(),
   /**
    * Date and time enrichment last ran, in ISO 8601 format.
    */
   fillbotLastRunAt: z
-    .union([z.iso.date(), z.iso.datetime()])
-    .transform((val) => new Date(val))
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
     .optional()
     .nullable(),
   /**
@@ -2561,7 +2528,6 @@ export const SignalEventDtoSchema = z.object({
     .optional()
     .nullable(),
   duplicate: z.boolean().optional().nullable(),
-  xPosts: z.array(XPostSchema).optional().nullable(),
 });
 
 export type SignalEventDto = z.infer<typeof SignalEventDtoSchema>;
@@ -2590,7 +2556,7 @@ export const SignalInstagramQuerySchema = z.object({
   language: z.string().optional().nullable(),
   country: z.string().optional().nullable(),
   searchFields: z
-    .enum(["CAPTION", "TRANSCRIPT", "ON_SCREEN_TEXT", "HASHTAGS"])
+    .array(z.enum(["CAPTION", "TRANSCRIPT", "ON_SCREEN_TEXT", "HASHTAGS"]))
     .optional()
     .nullable(),
   excludeKeywords: z.array(z.string()).optional().nullable(),
@@ -2685,7 +2651,7 @@ export const SignalPodcastQuerySchema = z.object({
   query: SocialQueryValueSchema.optional().nullable(),
   language: z.string().optional().nullable(),
   searchFields: z
-    .enum(["TRANSCRIPTION", "TITLE", "DESCRIPTION"])
+    .array(z.enum(["TRANSCRIPTION", "TITLE", "DESCRIPTION"]))
     .optional()
     .nullable(),
   hasGuests: z.boolean().optional().nullable(),
@@ -2717,15 +2683,17 @@ export const ScheduleIntervalSchema = z.object({
    * Days when a WEEKLY schedule runs. Requires 1 through 7 values from MONDAY through SUNDAY.
    */
   days: z
-    .enum([
-      "MONDAY",
-      "TUESDAY",
-      "WEDNESDAY",
-      "THURSDAY",
-      "FRIDAY",
-      "SATURDAY",
-      "SUNDAY",
-    ])
+    .array(
+      z.enum([
+        "MONDAY",
+        "TUESDAY",
+        "WEDNESDAY",
+        "THURSDAY",
+        "FRIDAY",
+        "SATURDAY",
+        "SUNDAY",
+      ]),
+    )
     .optional()
     .nullable(),
   /**
@@ -2762,7 +2730,7 @@ export const SignalTikTokQuerySchema = z.object({
   language: z.string().optional().nullable(),
   country: z.string().optional().nullable(),
   searchFields: z
-    .enum(["CAPTION", "TRANSCRIPT", "ON_SCREEN_TEXT", "HASHTAGS"])
+    .array(z.enum(["CAPTION", "TRANSCRIPT", "ON_SCREEN_TEXT", "HASHTAGS"]))
     .optional()
     .nullable(),
   excludeKeywords: z.array(z.string()).optional().nullable(),
@@ -2809,16 +2777,16 @@ export const SignalApiDtoSchema = z.object({
    * Date and time the monitor was created, in ISO 8601 format.
    */
   createdAt: z
-    .union([z.iso.date(), z.iso.datetime()])
-    .transform((val) => new Date(val))
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
     .optional()
     .nullable(),
   /**
    * Date and time the monitor was last updated, in ISO 8601 format.
    */
   updatedAt: z
-    .union([z.iso.date(), z.iso.datetime()])
-    .transform((val) => new Date(val))
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
     .optional()
     .nullable(),
   /**
@@ -2905,16 +2873,16 @@ export const SignalNewsletterStoryPartialDtoSchema = z.object({
    * Date and time the story was last updated, in ISO 8601 format.
    */
   updatedAt: z
-    .union([z.iso.date(), z.iso.datetime()])
-    .transform((val) => new Date(val))
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
     .optional()
     .nullable(),
   /**
    * Date and time the story was created, in ISO 8601 format.
    */
   createdAt: z
-    .union([z.iso.date(), z.iso.datetime()])
-    .transform((val) => new Date(val))
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
     .optional()
     .nullable(),
 });
@@ -2932,16 +2900,16 @@ export const SignalNewsletterDtoSchema = z.object({
    * Date and time the newsletter was created, in ISO 8601 format.
    */
   createdAt: z
-    .union([z.iso.date(), z.iso.datetime()])
-    .transform((val) => new Date(val))
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
     .optional()
     .nullable(),
   /**
    * Date and time the newsletter was last updated, in ISO 8601 format.
    */
   updatedAt: z
-    .union([z.iso.date(), z.iso.datetime()])
-    .transform((val) => new Date(val))
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
     .optional()
     .nullable(),
   /**
@@ -2966,7 +2934,6 @@ export const SignalNewsletterDtoSchema = z.object({
     .record(z.string(), SignalNewsletterStoryPartialDtoSchema)
     .optional()
     .nullable(),
-  xPosts: z.record(z.string(), XPostSchema).optional().nullable(),
 });
 
 export type SignalNewsletterDto = z.infer<typeof SignalNewsletterDtoSchema>;
@@ -3001,16 +2968,16 @@ export const SignalSummaryDtoSchema = z.object({
    * Date and time the summary was created, in ISO 8601 format.
    */
   createdAt: z
-    .union([z.iso.date(), z.iso.datetime()])
-    .transform((val) => new Date(val))
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
     .optional()
     .nullable(),
   /**
    * Date and time the summary was last updated, in ISO 8601 format.
    */
   updatedAt: z
-    .union([z.iso.date(), z.iso.datetime()])
-    .transform((val) => new Date(val))
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
     .optional()
     .nullable(),
 });
@@ -3336,8 +3303,8 @@ export const SocialInstagramPostSchema = z.object({
   commentsCount: z.number().optional().nullable(),
   sharesCount: z.number().optional().nullable(),
   publishedAt: z
-    .union([z.iso.date(), z.iso.datetime()])
-    .transform((val) => new Date(val)),
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val))),
   thumbnailUrl: z.string().optional().nullable(),
 });
 
@@ -3375,8 +3342,8 @@ export const SocialLinkedInFeedPostCommentSchema = z.object({
   url: z.string().optional().nullable(),
   text: z.string().optional().nullable(),
   createdAt: z
-    .union([z.iso.date(), z.iso.datetime()])
-    .transform((val) => new Date(val))
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
     .optional()
     .nullable(),
   likes: z.number().optional().nullable(),
@@ -3405,8 +3372,8 @@ export const SocialLinkedInFeedPostSchema = z.object({
   shareUrl: z.string().optional().nullable(),
   text: z.string().optional().nullable(),
   createdAt: z
-    .union([z.iso.date(), z.iso.datetime()])
-    .transform((val) => new Date(val))
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
     .optional()
     .nullable(),
   isRepost: z.boolean().optional().nullable(),
@@ -3471,8 +3438,8 @@ export const SocialLinkedInPostSchema = z.object({
   url: z.string().optional().nullable(),
   text: z.string().optional().nullable(),
   postedAt: z
-    .union([z.iso.date(), z.iso.datetime()])
-    .transform((val) => new Date(val))
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
     .optional()
     .nullable(),
   reposted: z.boolean().optional().nullable(),
@@ -3548,8 +3515,8 @@ export const SocialPodcastEpisodeSchema = z.object({
   audioUrl: z.string().optional().nullable(),
   imageUrl: z.string().optional().nullable(),
   postedAt: z
-    .union([z.iso.date(), z.iso.datetime()])
-    .transform((val) => new Date(val))
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
     .optional()
     .nullable(),
   durationSec: z.number().optional().nullable(),
@@ -3615,8 +3582,8 @@ export const SocialRedditPostSchema = z.object({
   numCrossposts: z.number().optional().nullable(),
   totalAwardsReceived: z.number().optional().nullable(),
   createdAt: z
-    .union([z.iso.date(), z.iso.datetime()])
-    .transform((val) => new Date(val))
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
     .optional()
     .nullable(),
   isVideo: z.boolean().optional().nullable(),
@@ -3690,8 +3657,8 @@ export const SocialTikTokPostSchema = z.object({
   commentsCount: z.number().optional().nullable(),
   sharesCount: z.number().optional().nullable(),
   publishedAt: z
-    .union([z.iso.date(), z.iso.datetime()])
-    .transform((val) => new Date(val)),
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val))),
   thumbnailUrl: z.string().optional().nullable(),
 });
 
@@ -3724,8 +3691,8 @@ export const SocialXPostSchema = z.object({
    */
   lang: z.string().optional().nullable(),
   createdAt: z
-    .union([z.iso.date(), z.iso.datetime()])
-    .transform((val) => new Date(val))
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
     .optional()
     .nullable(),
   author: SocialXPostAuthorSchema,
@@ -3783,8 +3750,8 @@ export const SocialYoutubeVideoSchema = z.object({
    * Exact publish time. Absent for Shorts.
    */
   publishedAt: z
-    .union([z.iso.date(), z.iso.datetime()])
-    .transform((val) => new Date(val))
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
     .optional()
     .nullable(),
   /**
@@ -3820,16 +3787,16 @@ export const SourceGroupDtoSchema = z.object({
    * Date and time the source group was created, in ISO 8601 format.
    */
   createdAt: z
-    .union([z.iso.date(), z.iso.datetime()])
-    .transform((val) => new Date(val))
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
     .optional()
     .nullable(),
   /**
    * Date and time the source group was last updated, in ISO 8601 format.
    */
   updatedAt: z
-    .union([z.iso.date(), z.iso.datetime()])
-    .transform((val) => new Date(val))
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
     .optional()
     .nullable(),
   /**
@@ -4030,7 +3997,7 @@ export const SummaryBodySchema = z.object({
    * Which article fields to include when generating the summary. Up to three values from TITLE, CONTENT, SUMMARY.
    */
   summarizeFields: z
-    .enum(["TITLE", "CONTENT", "SUMMARY"])
+    .array(z.enum(["TITLE", "CONTENT", "SUMMARY"]))
     .optional()
     .nullable(),
   /**
@@ -4091,13 +4058,13 @@ export type TopicLabels = z.infer<typeof TopicLabelsSchema>;
 export const TopicDtoSchema = z.object({
   id: z.number().optional().nullable(),
   createdAt: z
-    .union([z.iso.date(), z.iso.datetime()])
-    .transform((val) => new Date(val))
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
     .optional()
     .nullable(),
   updatedAt: z
-    .union([z.iso.date(), z.iso.datetime()])
-    .transform((val) => new Date(val))
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
     .optional()
     .nullable(),
   name: z.string().optional().nullable(),
@@ -4182,16 +4149,16 @@ export const WatchlistDtoSchema = z.object({
    * Date and time the watchlist was created, in ISO 8601 format.
    */
   createdAt: z
-    .union([z.iso.date(), z.iso.datetime()])
-    .transform((val) => new Date(val))
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
     .optional()
     .nullable(),
   /**
    * Date and time the watchlist was last updated, in ISO 8601 format.
    */
   updatedAt: z
-    .union([z.iso.date(), z.iso.datetime()])
-    .transform((val) => new Date(val))
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
     .optional()
     .nullable(),
   /**
@@ -4385,16 +4352,16 @@ export const WikipediaSearchParamsSchema = z.object({
    * 'wikiRevisionFrom' filter, will search pages modified after the specified date, the date could be passed as ISO or 'yyyy-mm-dd'. Date time in ISO format, ie. 2024-01-01T00:00:00.
    */
   wikiRevisionFrom: z
-    .union([z.iso.date(), z.iso.datetime()])
-    .transform((val) => new Date(val))
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
     .optional()
     .nullable(),
   /**
    * 'wikiRevisionFrom' filter, will search pages modified before the specified date, the date could be passed as ISO or 'yyyy-mm-dd'. Date time in ISO format, ie. 2024-01-01T00:00:00.
    */
   wikiRevisionTo: z
-    .union([z.iso.date(), z.iso.datetime()])
-    .transform((val) => new Date(val))
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
     .optional()
     .nullable(),
   /**

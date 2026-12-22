@@ -1024,27 +1024,45 @@ export const GetStoryCountsQuerySchema = z.object({
   /**
    * Filter for stories created on or after this date. Accepts ISO 8601 or yyyy-mm-dd format.
    */
-  from: z.date().optional(),
+  from: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Filter for stories created on or before this date. Accepts ISO 8601 or yyyy-mm-dd format.
    */
-  to: z.date().optional(),
+  to: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Filter for stories initialized on or after this date. A story is initialized when it becomes visible with generated story data.
    */
-  initializedFrom: z.date().optional(),
+  initializedFrom: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Filter for stories initialized on or before this date. A story is initialized when it becomes visible with generated story data.
    */
-  initializedTo: z.date().optional(),
+  initializedTo: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Date. Filter for stories that received new articles after this date. Useful for tracking developing news events or evolving storylines.
    */
-  updatedFrom: z.date().optional(),
+  updatedFrom: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Date. Filter for stories that received new articles before this date. Useful for tracking developing news events or evolving storylines.
    */
-  updatedTo: z.date().optional(),
+  updatedTo: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * String Array. Filter stories by specific topics such as Markets, Crime, Cryptocurrency, or College Sports. Topics are more granular than categories, and stories can include multiple topics based on their constituent articles. Use the /topics endpoint for a complete list of available topics. Multiple values create an OR filter.
    */
@@ -1191,11 +1209,17 @@ export const GetStoryHistoryQuerySchema = z.object({
   /**
    * Filter for history records created on or after this date. Accepts ISO 8601 or yyyy-mm-dd format.
    */
-  from: z.date().optional(),
+  from: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Filter for history records created on or before this date. Accepts ISO 8601 or yyyy-mm-dd format.
    */
-  to: z.date().optional(),
+  to: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Field used to sort history records in descending order. Accepts createdAt or triggeredAt and defaults to createdAt.
    */
@@ -1285,11 +1309,11 @@ export const ListContactPointsQuerySchema = z.object({
   /**
    * Parameter status
    */
-  status: ListContactPointsStatusEnumSchema.optional(),
+  status: z.array(ListContactPointsStatusEnumSchema).optional(),
   /**
    * Parameter type
    */
-  type: ListContactPointsTypeEnumSchema.optional(),
+  type: z.array(ListContactPointsTypeEnumSchema).optional(),
   /**
    * Parameter sortBy
    * @required
@@ -1338,11 +1362,17 @@ export const ListMonitorEventsApiQuerySchema = z.object({
   /**
    * Filter for events created on or after this date. Accepts ISO 8601 or yyyy-mm-dd format.
    */
-  from: z.date().optional(),
+  from: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Filter for events created on or before this date. Accepts ISO 8601 or yyyy-mm-dd format.
    */
-  to: z.date().optional(),
+  to: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Required field used to sort events. Accepts createdAt, updatedAt, or eventDate.
    * @required
@@ -1401,11 +1431,17 @@ export const ListMonitorNewslettersApiQuerySchema = z.object({
   /**
    * Filter for newsletters created on or after this date. Accepts ISO 8601 or yyyy-mm-dd format.
    */
-  from: z.date().optional(),
+  from: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Filter for newsletters created on or before this date. Accepts ISO 8601 or yyyy-mm-dd format.
    */
-  to: z.date().optional(),
+  to: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Required field used to sort newsletters. Accepts createdAt or updatedAt.
    * @required
@@ -1460,11 +1496,17 @@ export const ListMonitorSummariesApiQuerySchema = z.object({
   /**
    * Filter for summaries created on or after this date. Accepts ISO 8601 or yyyy-mm-dd format.
    */
-  from: z.date().optional(),
+  from: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Filter for summaries created on or before this date. Accepts ISO 8601 or yyyy-mm-dd format.
    */
-  to: z.date().optional(),
+  to: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Required field used to sort summaries. Accepts createdAt or updatedAt.
    * @required
@@ -1527,11 +1569,13 @@ export const ListMonitorsApiQuerySchema = z.object({
   /**
    * Filter by status: DRAFT, ACTIVE, STOPPED, or ARCHIVED. When omitted, archived monitors are excluded.
    */
-  status: ListMonitorsApiStatusEnumSchema.optional(),
+  status: z.array(ListMonitorsApiStatusEnumSchema).optional(),
   /**
    * Filter by classification type: EVENT, MENTIONS, or TOPIC. Multiple values are combined with OR.
    */
-  classificationType: ListMonitorsApiClassificationTypeEnumSchema.optional(),
+  classificationType: z
+    .array(ListMonitorsApiClassificationTypeEnumSchema)
+    .optional(),
   /**
    * Required field used to sort monitors. Accepts createdAt or updatedAt.
    * @required
@@ -1776,27 +1820,45 @@ export const SearchArticlesQuerySchema = z.object({
   /**
    * Date. Filter for articles published after this date. Accepts ISO 8601 format (e.g., 2023-03-01T00:00:00) or yyyy-mm-dd format.
    */
-  from: z.date().optional(),
+  from: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Date. Filter for articles published before this date. Accepts ISO 8601 format (e.g., 2022-02-01T23:59:59) or yyyy-mm-dd format.
    */
-  to: z.date().optional(),
+  to: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Date. Filter for articles added to Perigon's system after this date. Accepts ISO 8601 format (e.g., 2022-02-01T00:00:00) or yyyy-mm-dd format.
    */
-  addDateFrom: z.date().optional(),
+  addDateFrom: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Date. Filter for articles added to Perigon's system before this date. Accepts ISO 8601 format (e.g., 2022-02-01T23:59:59) or yyyy-mm-dd format.
    */
-  addDateTo: z.date().optional(),
+  addDateTo: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Date. Filter for articles refreshed/updated in Perigon's system after this date. In most cases yields similar results to addDateFrom but can differ for updated content. Accepts ISO 8601 format (e.g., 2022-02-01T00:00:00) or yyyy-mm-dd format.
    */
-  refreshDateFrom: z.date().optional(),
+  refreshDateFrom: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Date. Filter for articles refreshed/updated in Perigon's system before this date. In most cases yields similar results to addDateTo but can differ for updated content. Accepts ISO 8601 format (e.g., 2022-02-01T23:59:59) or yyyy-mm-dd format.
    */
-  refreshDateTo: z.date().optional(),
+  refreshDateTo: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * String Array. Filter articles by their primary medium type. Accepts Article for written content or Video for video-based stories. Multiple values create an OR filter.
    */
@@ -2167,11 +2229,17 @@ export const SearchCompaniesQuerySchema = z.object({
   /**
    * Date. Filter for companies that went public on or after this date. Accepts ISO 8601 format (e.g., 2023-01-01T00:00:00) or yyyy-mm-dd format.
    */
-  ipoFrom: z.date().optional(),
+  ipoFrom: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Date. Filter for companies that went public on or before this date. Accepts ISO 8601 format (e.g., 2023-12-31T23:59:59) or yyyy-mm-dd format.
    */
-  ipoTo: z.date().optional(),
+  ipoTo: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * String. Primary search query for filtering companies across name, alternative names, domains, and ticker symbols. Supports Boolean operators (AND, OR, NOT), exact phrases with quotes, and wildcards (* and ?) for flexible searching.
    */
@@ -2240,8 +2308,10 @@ export const SearchInstagramPostsQuerySchema = z.object({
   /**
    * Which fields to match `keywords` and `excludeKeywords` against. Defaults to all fields (`CAPTION`, `TRANSCRIPT`, `ON_SCREEN_TEXT`, `HASHTAGS`).
    */
-  searchFields:
-    SearchInstagramPostsSearchFieldsEnumSchema.optional().nullable(),
+  searchFields: z
+    .array(SearchInstagramPostsSearchFieldsEnumSchema)
+    .optional()
+    .nullable(),
   /**
    * Exclude posts containing any of these exact phrases (up to 20 values) in the selected `searchFields`.
    */
@@ -2257,11 +2327,19 @@ export const SearchInstagramPostsQuerySchema = z.object({
   /**
    * Only return posts published at or after this ISO 8601 date or time.
    */
-  from: z.date().optional().nullable(),
+  from: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional()
+    .nullable(),
   /**
    * Only return posts published at or before this ISO 8601 date or time.
    */
-  to: z.date().optional().nullable(),
+  to: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional()
+    .nullable(),
   /**
    * Number of posts to skip. Use `nextOffset` from the previous page.
    */
@@ -2366,11 +2444,17 @@ export const SearchJournalistsQuerySchema = z.object({
   /**
    * Date. Filter for journalist profiles updated on or after this date. Accepts ISO 8601 format (e.g., 2023-03-01T00:00:00) or yyyy-mm-dd format.
    */
-  updatedAtFrom: z.date().optional(),
+  updatedAtFrom: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Date. Filter for journalist profiles updated on or before this date. Accepts ISO 8601 format (e.g., 2023-03-01T23:59:59) or yyyy-mm-dd format.
    */
-  updatedAtTo: z.date().optional(),
+  updatedAtTo: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Boolean. Controls whether to return the exact result count. When false (default), counts are capped at 10,000 for performance reasons. Set to true for precise counts in smaller result sets.
    */
@@ -2483,11 +2567,19 @@ export const SearchPodcastEpisodesQuerySchema = z.object({
   /**
    * Only episodes published at or after this time, in ISO 8601 format.
    */
-  from: z.date().optional().nullable(),
+  from: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional()
+    .nullable(),
   /**
    * Only episodes published before this time, in ISO 8601 format.
    */
-  to: z.date().optional().nullable(),
+  to: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional()
+    .nullable(),
   /**
    * Podcast language as an ISO 639-1 code, for example `en`.
    */
@@ -2507,8 +2599,10 @@ export const SearchPodcastEpisodesQuerySchema = z.object({
   /**
    * Fields to search (`TRANSCRIPTION`, `TITLE`, `DESCRIPTION`). Defaults to all fields.
    */
-  searchFields:
-    SearchPodcastEpisodesSearchFieldsEnumSchema.optional().nullable(),
+  searchFields: z
+    .array(SearchPodcastEpisodesSearchFieldsEnumSchema)
+    .optional()
+    .nullable(),
   /**
    * Filter by guest presence: `true` for episodes with guests, `false` for solo/host-only episodes. Omit for all.
    */
@@ -2723,27 +2817,45 @@ export const SearchStoriesQuerySchema = z.object({
   /**
    * Filter for stories created on or after this date. Accepts ISO 8601 or yyyy-mm-dd format.
    */
-  from: z.date().optional(),
+  from: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Filter for stories created on or before this date. Accepts ISO 8601 or yyyy-mm-dd format.
    */
-  to: z.date().optional(),
+  to: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Filter for stories initialized on or after this date. A story is initialized when it becomes visible with generated story data.
    */
-  initializedFrom: z.date().optional(),
+  initializedFrom: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Filter for stories initialized on or before this date. A story is initialized when it becomes visible with generated story data.
    */
-  initializedTo: z.date().optional(),
+  initializedTo: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Date. Filter for stories that received new articles after this date. Useful for tracking developing news events or evolving storylines.
    */
-  updatedFrom: z.date().optional(),
+  updatedFrom: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Date. Filter for stories that received new articles before this date. Useful for tracking developing news events or evolving storylines.
    */
-  updatedTo: z.date().optional(),
+  updatedTo: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * String Array. Filter stories by specific topics such as Markets, Crime, Cryptocurrency, or College Sports. Topics are more granular than categories, and stories can include multiple topics based on their constituent articles. Use the /topics endpoint for a complete list of available topics. Multiple values create an OR filter.
    */
@@ -2954,27 +3066,45 @@ export const SearchSummarizerQuerySchema = z.object({
   /**
    * Date. Filter for articles published after this date. Accepts ISO 8601 format (e.g., 2023-03-01T00:00:00) or yyyy-mm-dd format.
    */
-  from: z.date().optional(),
+  from: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Date. Filter for articles published before this date. Accepts ISO 8601 format (e.g., 2022-02-01T23:59:59) or yyyy-mm-dd format.
    */
-  to: z.date().optional(),
+  to: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Date. Filter for articles added to Perigon's system after this date. Accepts ISO 8601 format (e.g., 2022-02-01T00:00:00) or yyyy-mm-dd format.
    */
-  addDateFrom: z.date().optional(),
+  addDateFrom: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Date. Filter for articles added to Perigon's system before this date. Accepts ISO 8601 format (e.g., 2022-02-01T23:59:59) or yyyy-mm-dd format.
    */
-  addDateTo: z.date().optional(),
+  addDateTo: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Date. Filter for articles refreshed/updated in Perigon's system after this date. In most cases yields similar results to addDateFrom but can differ for updated content. Accepts ISO 8601 format (e.g., 2022-02-01T00:00:00) or yyyy-mm-dd format.
    */
-  refreshDateFrom: z.date().optional(),
+  refreshDateFrom: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Date. Filter for articles refreshed/updated in Perigon's system before this date. In most cases yields similar results to addDateTo but can differ for updated content. Accepts ISO 8601 format (e.g., 2022-02-01T23:59:59) or yyyy-mm-dd format.
    */
-  refreshDateTo: z.date().optional(),
+  refreshDateTo: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * String Array. Filter articles by their primary medium type. Accepts Article for written content or Video for video-based stories. Multiple values create an OR filter.
    */
@@ -3344,7 +3474,10 @@ export const SearchTiktokPostsQuerySchema = z.object({
   /**
    * Which fields to match `keywords` and `excludeKeywords` against. Defaults to all fields (`CAPTION`, `TRANSCRIPT`, `ON_SCREEN_TEXT`, `HASHTAGS`).
    */
-  searchFields: SearchTiktokPostsSearchFieldsEnumSchema.optional().nullable(),
+  searchFields: z
+    .array(SearchTiktokPostsSearchFieldsEnumSchema)
+    .optional()
+    .nullable(),
   /**
    * Exclude posts containing any of these exact phrases (up to 20 values) in the selected `searchFields`.
    */
@@ -3360,11 +3493,19 @@ export const SearchTiktokPostsQuerySchema = z.object({
   /**
    * Only return posts published at or after this ISO 8601 date or time.
    */
-  from: z.date().optional().nullable(),
+  from: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional()
+    .nullable(),
   /**
    * Only return posts published at or before this ISO 8601 date or time.
    */
-  to: z.date().optional().nullable(),
+  to: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional()
+    .nullable(),
   /**
    * Number of posts to skip. Use `nextOffset` from the previous page.
    */
@@ -3488,19 +3629,31 @@ export const SearchWikipediaQuerySchema = z.object({
   /**
    * Date. Retrieve pages modified after this date. Accepts ISO 8601 format (e.g., 2023-03-01T00:00:00) or yyyy-mm-dd format.
    */
-  wikiRevisionFrom: z.date().optional(),
+  wikiRevisionFrom: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Date. Retrieve pages modified before this date. Accepts ISO 8601 format (e.g., 2023-03-01T00:00:00) or yyyy-mm-dd format.
    */
-  wikiRevisionTo: z.date().optional(),
+  wikiRevisionTo: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Date. Retrieve pages scraped after this date. Accepts ISO 8601 format (e.g., 2023-03-01T00:00:00) or yyyy-mm-dd format.
    */
-  scrapedAtFrom: z.date().optional(),
+  scrapedAtFrom: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Date. Retrieve pages scraped before this date. Accepts ISO 8601 format (e.g., 2023-03-01T00:00:00) or yyyy-mm-dd format.
    */
-  scrapedAtTo: z.date().optional(),
+  scrapedAtTo: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional(),
   /**
    * Integer. Retrieve pages with the average number of views per day higher than the provided value.
    */
@@ -3588,11 +3741,19 @@ export const SearchYoutubeVideosQuerySchema = z.object({
   /**
    * Only return videos published at or after this ISO 8601 date or time. Uses YouTube's `after:` operator and post-filters on exact `publishedAt` (applies to `VIDEOS`; `SHORTS` lack exact publish dates).
    */
-  from: z.date().optional().nullable(),
+  from: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional()
+    .nullable(),
   /**
    * Only return videos published at or before this ISO 8601 date or time. Uses YouTube's `before:` operator and post-filters on exact `publishedAt` (applies to `VIDEOS`; `SHORTS` lack exact publish dates).
    */
-  to: z.date().optional().nullable(),
+  to: z
+    .union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((val) => (val instanceof Date ? val : new Date(val)))
+    .optional()
+    .nullable(),
   /**
    * Sort order of the results. Defaults to `RELEVANCE`. YouTube search can't sort by upload date.
    */
