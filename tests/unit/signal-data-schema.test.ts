@@ -2,6 +2,7 @@ import {
   ArraySpecSchema,
   BooleanSpecSchema,
   Configuration,
+  SignalApiUpdateBodySchema,
   SignalMonitoringPlanDataSchemaSchema,
   V1Api,
   type SignalMonitoringPlanDataSchema,
@@ -126,5 +127,46 @@ describe("signal monitoring data schema", () => {
       .catch(() => undefined);
 
     expect(body).toMatchObject({ dataSchema });
+  });
+
+  it("allows partial monitor PATCH updates and omits defaulted query params", async () => {
+    expect(SignalApiUpdateBodySchema.parse({ name: "Renamed" })).toEqual({
+      name: "Renamed",
+    });
+
+    const requests: Array<{ url: string; body?: unknown }> = [];
+    const api = new V1Api(
+      new Configuration({
+        apiKey: "test-key",
+        fetchApi: async (url, init) => {
+          requests.push({
+            url: String(url),
+            body: init?.body ? JSON.parse(String(init.body)) : undefined,
+          });
+          return new Response("{}", {
+            status: 200,
+            headers: { "content-type": "application/json" },
+          });
+        },
+      }),
+    );
+
+    await api
+      .updateMonitorApi({
+        uuid: "00000000-0000-0000-0000-000000000001",
+        signalApiUpdateBody: { name: "Renamed" },
+      })
+      .catch(() => undefined);
+    await api.searchInstagramPosts({ keywords: ["ai"] }).catch(() => undefined);
+    await api.searchXPosts({ q: "ai" }).catch(() => undefined);
+    await api.getStoryCounts({ q: "ai" }).catch(() => undefined);
+
+    expect(requests[0]?.body).toEqual({ name: "Renamed" });
+    expect(new URL(requests[1]!.url).searchParams.has("matchMode")).toBe(false);
+    expect(new URL(requests[1]!.url).searchParams.has("sort")).toBe(false);
+    expect(new URL(requests[2]!.url).searchParams.has("searchType")).toBe(
+      false,
+    );
+    expect(new URL(requests[3]!.url).searchParams.has("splitBy")).toBe(false);
   });
 });

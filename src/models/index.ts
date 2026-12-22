@@ -59,6 +59,75 @@ export const ApiKeyStatusSchema = z.object({
 
 export type ApiKeyStatus = z.infer<typeof ApiKeyStatusSchema>;
 
+export const CreditSummaryDtoSchema = z.object({
+  /**
+   * Credits left: the unused monthly allowance plus the free credits.
+   */
+  remaining: z.number().optional().nullable(),
+  /**
+   * Credits included in the plan for the current period.
+   */
+  allowance: z.number().optional().nullable(),
+  /**
+   * Allowance credits used in the current period.
+   */
+  allowanceUsed: z.number().optional().nullable(),
+  /**
+   * Free credits that never expire, spent after the allowance.
+   */
+  grantBalance: z.number().optional().nullable(),
+  /**
+   * Total free credits allotted to the organization.
+   */
+  grantTotal: z.number().optional().nullable(),
+  /**
+   * All credits spent in the current period.
+   */
+  periodUsed: z.number().optional().nullable(),
+  /**
+   * Start of the current credit period.
+   */
+  periodStart: z
+    .union([z.iso.date(), z.iso.datetime()])
+    .transform((val) => new Date(val))
+    .optional()
+    .nullable(),
+  /**
+   * When the allowance resets. Absent when it isn't known yet.
+   */
+  resetAt: z
+    .union([z.iso.date(), z.iso.datetime()])
+    .transform((val) => new Date(val))
+    .optional()
+    .nullable(),
+  /**
+   * Whether the account ran out of credits.
+   */
+  exhausted: z.boolean().optional().nullable(),
+  /**
+   * Number of active monitors.
+   */
+  activeMonitors: z.number().optional().nullable(),
+  /**
+   * Credits the active monitors use per day.
+   */
+  dailyMonitorBurn: z.number().optional().nullable(),
+  /**
+   * When the credits run out at the current pace (monitors plus the last 7 days of requests). Absent when nothing is being spent or the credits already ran out.
+   */
+  projectedRunOutAt: z
+    .union([z.iso.date(), z.iso.datetime()])
+    .transform((val) => new Date(val))
+    .optional()
+    .nullable(),
+  /**
+   * Credits per request or unit, by cost key.
+   */
+  rates: z.record(z.string(), z.number()).optional().nullable(),
+});
+
+export type CreditSummaryDto = z.infer<typeof CreditSummaryDtoSchema>;
+
 export const ApiLimitsDtoSchema = z.object({
   /**
    * Name of the account (organization) the API key belongs to.
@@ -120,6 +189,7 @@ export const ApiLimitsDtoSchema = z.object({
    * Status of each API key supplied via the 'apiKeys' parameter, in the same order as the request. Absent when no keys were supplied.
    */
   keyStatuses: z.array(ApiKeyStatusSchema).optional().nullable(),
+  credits: CreditSummaryDtoSchema.optional().nullable(),
 });
 
 export type ApiLimitsDto = z.infer<typeof ApiLimitsDtoSchema>;
@@ -1238,14 +1308,6 @@ export const ArticleSchema = z.object({
 
 export type Article = z.infer<typeof ArticleSchema>;
 
-export const CoordinateFilterSchema = z.object({
-  lat: z.number().optional().nullable(),
-  lon: z.number().optional().nullable(),
-  radius: z.number().optional().nullable(),
-});
-
-export type CoordinateFilter = z.infer<typeof CoordinateFilterSchema>;
-
 export const ArticleSearchFilterSchema = z.object({
   /**
    * Filter by specific article identifiers. Accepts either a single ID or an array of IDs. Returns only articles matching these IDs.
@@ -1355,8 +1417,6 @@ export const ArticleSearchFilterSchema = z.object({
    * Filter for articles from publishers based in specific cities. Accepts either a single city name or an array. Multiple values create an OR filter.
    */
   sourceCity: z.array(z.string()).optional().nullable(),
-  coordinates: CoordinateFilterSchema.optional().nullable(),
-  sourceCoordinates: CoordinateFilterSchema.optional().nullable(),
   /**
    * Filter articles by company identifiers. Accepts either a single ID or an array. Multiple values create an OR filter. For a complete list of tracked companies and their IDs, refer to the /companies endpoint.
    */
@@ -1935,9 +1995,9 @@ export const ComplexAllEndpointQuerySchema = z.object({
   /**
    * Filter by geographic content scope. Accepts all, local, or world.
    */
-  type: z.enum(["ALL", "LOCAL", "WORLD"]).optional().nullable(),
+  type: z.enum(["all", "local", "world"]).optional().nullable(),
   qfield: z
-    .enum(["TITLE", "DESCRIPTION", "CONTENT", "SUMMARY"])
+    .enum(["title", "description", "content", "summary"])
     .optional()
     .nullable(),
 });
@@ -2144,8 +2204,10 @@ export const WatchlistCompanySchema = z.object({
   domain: z.string().optional().nullable(),
   aliases: z.array(z.string()).optional().nullable(),
   query: z.string().optional().nullable(),
+  instagramQuery: z.string().optional().nullable(),
   linkedInQuery: z.string().optional().nullable(),
   redditQuery: z.string().optional().nullable(),
+  tiktokQuery: z.string().optional().nullable(),
   xQuery: z.string().optional().nullable(),
 });
 
@@ -2157,8 +2219,10 @@ export const WatchlistPersonSchema = z.object({
   aliases: z.array(z.string()).optional().nullable(),
   wikidataId: z.string().optional().nullable(),
   query: z.string().optional().nullable(),
+  instagramQuery: z.string().optional().nullable(),
   linkedInQuery: z.string().optional().nullable(),
   redditQuery: z.string().optional().nullable(),
+  tiktokQuery: z.string().optional().nullable(),
   xQuery: z.string().optional().nullable(),
 });
 
@@ -2276,10 +2340,12 @@ export const FilledFieldSchema = z.object({
    * Search method used to populate the field. Accepts WEB_SEARCH or ARTICLE_SEARCH.
    */
   method: z.enum([
-    "WEB_SEARCH",
     "ARTICLE_SEARCH",
+    "INSTAGRAM_POST",
     "LINKEDIN_POST",
     "REDDIT_POST",
+    "TIKTOK_POST",
+    "WEB_SEARCH",
     "X_POST",
   ]),
   /**
@@ -2448,7 +2514,7 @@ export const SignalEventDtoSchema = z.object({
    */
   eventType: z.string().optional().nullable(),
   /**
-   * Structured event fields defined by the monitor's data schema. May also include standard source fields describing the event's primary source: url, pubDate, authorsByline, language, title, content (Mentions social posts only), and sourceChannel (NEWS, LINKEDIN, REDDIT, or X). These fields are not guaranteed; older events or events whose producer did not supply them may omit any of them.
+   * Structured event fields defined by the monitor's data schema. May also include standard source fields describing the event's primary source: url, pubDate, authorsByline, language, title, content (Mentions social posts only), and sourceChannel (NEWS, INSTAGRAM, LINKEDIN, PODCAST, REDDIT, TIKTOK, X, or YOUTUBE). These fields are not guaranteed; older events or events whose producer did not supply them may omit any of them.
    */
   data: z.record(z.string(), z.unknown()).optional().nullable(),
   /**
@@ -2515,24 +2581,47 @@ export type MonitorEventListResult = z.infer<
   typeof MonitorEventListResultSchema
 >;
 
-export const SignalLinkedInQueryKeywordSchema = z.union([
+export const SignalInstagramQuerySchema = z.object({
+  version: z.number(),
+  keywords: z.array(z.string()).optional().nullable(),
+  matchMode: z.enum(["ALL_WORDS", "EXACT_PHRASE"]).optional().nullable(),
+  handles: z.array(z.string()).optional().nullable(),
+  excludeHandles: z.array(z.string()).optional().nullable(),
+  language: z.string().optional().nullable(),
+  country: z.string().optional().nullable(),
+  searchFields: z
+    .enum(["CAPTION", "TRANSCRIPT", "ON_SCREEN_TEXT", "HASHTAGS"])
+    .optional()
+    .nullable(),
+  excludeKeywords: z.array(z.string()).optional().nullable(),
+  excludeLinkOnlyMatches: z.boolean().optional().nullable(),
+  minFollowers: z.number().optional().nullable(),
+  maxFollowers: z.number().optional().nullable(),
+});
+
+export type SignalInstagramQuery = z.infer<typeof SignalInstagramQuerySchema>;
+
+export const SocialQueryValueSchema = z.union([
   z.string(),
   z.array(z.string()),
 ]);
 
-export type SignalLinkedInQueryKeyword = z.infer<
-  typeof SignalLinkedInQueryKeywordSchema
->;
+export type SocialQueryValue = z.infer<typeof SocialQueryValueSchema>;
 
 export const SignalLinkedInQuerySchema = z.object({
   version: z.enum(["V1"]),
-  keyword: SignalLinkedInQueryKeywordSchema.optional().nullable(),
+  keyword: SocialQueryValueSchema.optional().nullable(),
   contentType: z
     .enum(["PHOTOS", "VIDEOS", "JOBS", "LIVE_VIDEOS", "DOCUMENTS"])
     .optional()
     .nullable(),
   authorTitle: z.string().optional().nullable(),
   mentionsOrganization: z.array(z.number()).optional().nullable(),
+  fromMember: z.array(z.string()).optional().nullable(),
+  fromCompany: z.array(z.number()).optional().nullable(),
+  mentionsMember: z.array(z.string()).optional().nullable(),
+  authorCompany: z.array(z.number()).optional().nullable(),
+  authorIndustry: z.array(z.number()).optional().nullable(),
 });
 
 export type SignalLinkedInQuery = z.infer<typeof SignalLinkedInQuerySchema>;
@@ -2591,18 +2680,25 @@ export type SignalMonitoringPlanNewsletterConfig = z.infer<
   typeof SignalMonitoringPlanNewsletterConfigSchema
 >;
 
-export const SignalRedditQueryQuerySchema = z.union([
-  z.string(),
-  z.array(z.string()),
-]);
+export const SignalPodcastQuerySchema = z.object({
+  version: z.enum(["V1"]),
+  query: SocialQueryValueSchema.optional().nullable(),
+  language: z.string().optional().nullable(),
+  searchFields: z
+    .enum(["TRANSCRIPTION", "TITLE", "DESCRIPTION"])
+    .optional()
+    .nullable(),
+  hasGuests: z.boolean().optional().nullable(),
+  hasSponsors: z.boolean().optional().nullable(),
+  minAudienceSize: z.number().optional().nullable(),
+  maxAudienceSize: z.number().optional().nullable(),
+});
 
-export type SignalRedditQueryQuery = z.infer<
-  typeof SignalRedditQueryQuerySchema
->;
+export type SignalPodcastQuery = z.infer<typeof SignalPodcastQuerySchema>;
 
 export const SignalRedditQuerySchema = z.object({
   version: z.enum(["V1"]),
-  query: SignalRedditQueryQuerySchema.optional().nullable(),
+  query: SocialQueryValueSchema.optional().nullable(),
   subreddit: z.string().optional().nullable(),
 });
 
@@ -2657,20 +2753,48 @@ export const SignalSchedulePolicySchema = z.object({
 
 export type SignalSchedulePolicy = z.infer<typeof SignalSchedulePolicySchema>;
 
-export const SignalXQueryQuerySchema = z.union([
-  z.string(),
-  z.array(z.string()),
-]);
+export const SignalTikTokQuerySchema = z.object({
+  version: z.number(),
+  keywords: z.array(z.string()).optional().nullable(),
+  matchMode: z.enum(["ALL_WORDS", "EXACT_PHRASE"]).optional().nullable(),
+  handles: z.array(z.string()).optional().nullable(),
+  excludeHandles: z.array(z.string()).optional().nullable(),
+  language: z.string().optional().nullable(),
+  country: z.string().optional().nullable(),
+  searchFields: z
+    .enum(["CAPTION", "TRANSCRIPT", "ON_SCREEN_TEXT", "HASHTAGS"])
+    .optional()
+    .nullable(),
+  excludeKeywords: z.array(z.string()).optional().nullable(),
+  excludeLinkOnlyMatches: z.boolean().optional().nullable(),
+  minFollowers: z.number().optional().nullable(),
+  maxFollowers: z.number().optional().nullable(),
+});
 
-export type SignalXQueryQuery = z.infer<typeof SignalXQueryQuerySchema>;
+export type SignalTikTokQuery = z.infer<typeof SignalTikTokQuerySchema>;
 
 export const SignalXQuerySchema = z.object({
   version: z.enum(["V1"]),
-  query: SignalXQueryQuerySchema.optional().nullable(),
+  query: SocialQueryValueSchema.optional().nullable(),
   searchType: z.enum(["TOP", "LATEST", "MEDIA"]),
 });
 
 export type SignalXQuery = z.infer<typeof SignalXQuerySchema>;
+
+export const SignalYoutubeQuerySchema = z.object({
+  version: z.enum(["V1"]),
+  query: SocialQueryValueSchema.optional().nullable(),
+  channelHandles: z.array(z.string()).optional().nullable(),
+  language: z.string().optional().nullable(),
+  region: z.string().optional().nullable(),
+  duration: z
+    .enum(["UNDER_3_MIN", "BETWEEN_3_AND_20_MIN", "OVER_20_MIN"])
+    .optional()
+    .nullable(),
+  includeShorts: z.boolean().optional().nullable(),
+});
+
+export type SignalYoutubeQuery = z.infer<typeof SignalYoutubeQuerySchema>;
 
 export const SignalApiDtoSchema = z.object({
   /**
@@ -2727,8 +2851,12 @@ export const SignalApiDtoSchema = z.object({
    */
   entityGroups: z.array(EntityGroupSchema).optional().nullable(),
   query: ComplexAllEndpointQuerySchema.optional().nullable(),
+  instagramQuery: SignalInstagramQuerySchema.optional().nullable(),
   linkedInQuery: SignalLinkedInQuerySchema.optional().nullable(),
   redditQuery: SignalRedditQuerySchema.optional().nullable(),
+  tiktokQuery: SignalTikTokQuerySchema.optional().nullable(),
+  podcastQuery: SignalPodcastQuerySchema.optional().nullable(),
+  youtubeQuery: SignalYoutubeQuerySchema.optional().nullable(),
   schedulePolicy: SignalSchedulePolicySchema.optional().nullable(),
   /**
    * Numeric ID of the watchlist associated with the monitor, if any.
@@ -2998,9 +3126,13 @@ export const SignalApiCreateBodySchema = z.object({
    * Entity groups the monitor should identify in matching content. Null is treated as an empty list.
    */
   entityGroups: z.array(EntityGroupSchema).optional().nullable(),
-  query: ComplexAllEndpointQuerySchema,
+  query: ComplexAllEndpointQuerySchema.optional().nullable(),
+  instagramQuery: SignalInstagramQuerySchema.optional().nullable(),
   linkedInQuery: SignalLinkedInQuerySchema.optional().nullable(),
   redditQuery: SignalRedditQuerySchema.optional().nullable(),
+  tiktokQuery: SignalTikTokQuerySchema.optional().nullable(),
+  podcastQuery: SignalPodcastQuerySchema.optional().nullable(),
+  youtubeQuery: SignalYoutubeQuerySchema.optional().nullable(),
   schedulePolicy: SignalSchedulePolicySchema.optional().nullable(),
   /**
    * Numeric ID of a visible watchlist in the monitor's organization to associate with the monitor.
@@ -3019,29 +3151,36 @@ export const SignalApiUpdateBodySchema = z.object({
   /**
    * New display name for the monitor. Must be non-blank and at most 256 characters.
    */
-  name: z.string().nullable(),
+  name: z.string().optional().nullable(),
   /**
    * New classification behavior. Accepts EVENT, MENTIONS, or TOPIC.
    */
-  classificationType: z.enum(["EVENT", "MENTIONS", "TOPIC"]).nullable(),
+  classificationType: z
+    .enum(["EVENT", "MENTIONS", "TOPIC"])
+    .optional()
+    .nullable(),
   /**
    * New plain-language monitoring objective. Must be non-blank and at most 4,096 characters.
    */
-  monitoringObjective: z.string().nullable(),
+  monitoringObjective: z.string().optional().nullable(),
   /**
    * New instructions used to guide monitor processing. Limited to 8,192 characters and may be cleared with null.
    */
   prompt: z.string().optional().nullable(),
-  dataSchema: SignalMonitoringPlanDataSchemaSchema,
+  dataSchema: SignalMonitoringPlanDataSchemaSchema.optional().nullable(),
   newsletterConfig:
     SignalMonitoringPlanNewsletterConfigSchema.optional().nullable(),
   /**
    * Replacement entity groups for the monitor. Send an empty list to remove all groups.
    */
-  entityGroups: z.array(EntityGroupSchema).nullable(),
-  query: ComplexAllEndpointQuerySchema,
-  linkedInQuery: SignalLinkedInQuerySchema,
-  redditQuery: SignalRedditQuerySchema,
+  entityGroups: z.array(EntityGroupSchema).optional().nullable(),
+  query: ComplexAllEndpointQuerySchema.optional().nullable(),
+  instagramQuery: SignalInstagramQuerySchema.optional().nullable(),
+  linkedInQuery: SignalLinkedInQuerySchema.optional().nullable(),
+  redditQuery: SignalRedditQuerySchema.optional().nullable(),
+  tiktokQuery: SignalTikTokQuerySchema.optional().nullable(),
+  podcastQuery: SignalPodcastQuerySchema.optional().nullable(),
+  youtubeQuery: SignalYoutubeQuerySchema.optional().nullable(),
   schedulePolicy: SignalSchedulePolicySchema.optional().nullable(),
   /**
    * Numeric ID of a visible watchlist in the monitor's organization to associate with the monitor.
@@ -3050,7 +3189,7 @@ export const SignalApiUpdateBodySchema = z.object({
   /**
    * Replacement UUIDs of verified, non-archived contact points. Send an empty list to remove all contact points.
    */
-  contactPointIds: z.array(z.string()).nullable(),
+  contactPointIds: z.array(z.string()).optional().nullable(),
   xQuery: SignalXQuerySchema.optional().nullable(),
 });
 
@@ -3148,6 +3287,72 @@ export const SignalSummarySortBy = {
   CreatedAt: "createdAt",
   UpdatedAt: "updatedAt",
 } as const;
+
+export const SocialInstagramPostSchema = z.object({
+  id: z.string(),
+  /**
+   * Instagram shortcode of the post.
+   */
+  platformId: z.string(),
+  url: z.string(),
+  /**
+   * `reel`, `image` or `carousel_album`.
+   */
+  platformType: z.string().optional().nullable(),
+  profileHandle: z.string().optional().nullable(),
+  profileDisplayName: z.string().optional().nullable(),
+  profileVerified: z.boolean().optional().nullable(),
+  profileFollowersCount: z.number().optional().nullable(),
+  caption: z.string().optional().nullable(),
+  hashtags: z.array(z.string()),
+  /**
+   * Transcript of the post's media, joined with newlines.
+   */
+  transcript: z.string().optional().nullable(),
+  /**
+   * Detected language codes (ISO 639-1, script-derived) present in the cleaned transcript, ordered by prevalence.
+   */
+  transcriptLanguages: z.array(z.string()).optional().nullable(),
+  /**
+   * True when the transcript contains meaningful text in more than one language/script.
+   */
+  mixedLanguage: z.boolean().optional().nullable(),
+  /**
+   * Text detected on screen, deduplicated and capped at 20 entries.
+   */
+  onScreenText: z.array(z.string()),
+  /**
+   * Fields where the search keywords matched (`caption`, `transcript`, `onScreenText`, `hashtags`). Populated on keyword searches.
+   */
+  matchedFields: z.array(z.string()).optional().nullable(),
+  /**
+   * Short text excerpts showing where the search keywords matched, prefixed with the matching field name (for example `onScreenText: ...`). Populated on keyword searches.
+   */
+  matchedSnippets: z.array(z.string()).optional().nullable(),
+  audioTitle: z.string().optional().nullable(),
+  audioAuthor: z.string().optional().nullable(),
+  viewsCount: z.number().optional().nullable(),
+  likesCount: z.number().optional().nullable(),
+  commentsCount: z.number().optional().nullable(),
+  sharesCount: z.number().optional().nullable(),
+  publishedAt: z
+    .union([z.iso.date(), z.iso.datetime()])
+    .transform((val) => new Date(val)),
+  thumbnailUrl: z.string().optional().nullable(),
+});
+
+export type SocialInstagramPost = z.infer<typeof SocialInstagramPostSchema>;
+
+export const SocialInstagramPostSearchResultSchema = z.object({
+  status: z.number(),
+  numResults: z.number(),
+  results: z.array(SocialInstagramPostSchema),
+  nextOffset: z.number().optional().nullable(),
+});
+
+export type SocialInstagramPostSearchResult = z.infer<
+  typeof SocialInstagramPostSearchResultSchema
+>;
 
 export const SocialLinkedInFeedPostAuthorSchema = z.object({
   /**
@@ -3296,6 +3501,90 @@ export type SocialLinkedInPostSearchResult = z.infer<
   typeof SocialLinkedInPostSearchResultSchema
 >;
 
+export const SocialPodcastSchema = z.object({
+  id: z.string(),
+  name: z.string().optional().nullable(),
+  url: z.string().optional().nullable(),
+});
+
+export type SocialPodcast = z.infer<typeof SocialPodcastSchema>;
+
+export const SocialPodcastEpisodeHighlightFieldSchema = z.enum([
+  "TRANSCRIPT",
+  "TITLE",
+  "DESCRIPTION",
+]);
+
+export type SocialPodcastEpisodeHighlightField = z.infer<
+  typeof SocialPodcastEpisodeHighlightFieldSchema
+>;
+
+/**
+ * Episode field the fragment comes from.
+ * @export
+ */
+export const SocialPodcastEpisodeHighlightField = {
+  Transcript: "TRANSCRIPT",
+  Title: "TITLE",
+  Description: "DESCRIPTION",
+} as const;
+
+export const SocialPodcastEpisodeHighlightSchema = z.object({
+  field: SocialPodcastEpisodeHighlightFieldSchema,
+  text: z.string(),
+});
+
+export type SocialPodcastEpisodeHighlight = z.infer<
+  typeof SocialPodcastEpisodeHighlightSchema
+>;
+
+export const SocialPodcastEpisodeSchema = z.object({
+  id: z.string(),
+  title: z.string().optional().nullable(),
+  /**
+   * Link to the episode, usually its audio file or permalink.
+   */
+  url: z.string().optional().nullable(),
+  audioUrl: z.string().optional().nullable(),
+  imageUrl: z.string().optional().nullable(),
+  postedAt: z
+    .union([z.iso.date(), z.iso.datetime()])
+    .transform((val) => new Date(val))
+    .optional()
+    .nullable(),
+  durationSec: z.number().optional().nullable(),
+  podcast: SocialPodcastSchema.optional().nullable(),
+  appleUrl: z.string().optional().nullable(),
+  spotifyUrl: z.string().optional().nullable(),
+  youtubeUrl: z.string().optional().nullable(),
+  /**
+   * Short AI-generated summary of the episode.
+   */
+  summary: z.string().optional().nullable(),
+  hosts: z.array(z.string()).optional().nullable(),
+  guests: z.array(z.string()).optional().nullable(),
+  /**
+   * Fragments of the episode that match the query.
+   */
+  highlights: z
+    .array(SocialPodcastEpisodeHighlightSchema)
+    .optional()
+    .nullable(),
+});
+
+export type SocialPodcastEpisode = z.infer<typeof SocialPodcastEpisodeSchema>;
+
+export const SocialPodcastEpisodeSearchResultSchema = z.object({
+  status: z.number(),
+  numResults: z.number(),
+  results: z.array(SocialPodcastEpisodeSchema),
+  nextPage: z.number().optional().nullable(),
+});
+
+export type SocialPodcastEpisodeSearchResult = z.infer<
+  typeof SocialPodcastEpisodeSearchResultSchema
+>;
+
 export const SocialRedditPostSchema = z.object({
   id: z.string(),
   /**
@@ -3353,6 +3642,72 @@ export type SocialRedditPostSearchResult = z.infer<
   typeof SocialRedditPostSearchResultSchema
 >;
 
+export const SocialTikTokPostSchema = z.object({
+  id: z.string(),
+  /**
+   * TikTok numeric ID of the post.
+   */
+  platformId: z.string(),
+  url: z.string(),
+  /**
+   * `video` or `photo`.
+   */
+  platformType: z.string().optional().nullable(),
+  profileHandle: z.string().optional().nullable(),
+  profileDisplayName: z.string().optional().nullable(),
+  profileVerified: z.boolean().optional().nullable(),
+  profileFollowersCount: z.number().optional().nullable(),
+  caption: z.string().optional().nullable(),
+  hashtags: z.array(z.string()),
+  /**
+   * Transcript of the post's media, joined with newlines.
+   */
+  transcript: z.string().optional().nullable(),
+  /**
+   * Detected language codes (ISO 639-1, script-derived) present in the cleaned transcript, ordered by prevalence.
+   */
+  transcriptLanguages: z.array(z.string()).optional().nullable(),
+  /**
+   * True when the transcript contains meaningful text in more than one language/script.
+   */
+  mixedLanguage: z.boolean().optional().nullable(),
+  /**
+   * Text detected on screen, deduplicated and capped at 20 entries.
+   */
+  onScreenText: z.array(z.string()),
+  /**
+   * Fields where the search keywords matched (`caption`, `transcript`, `onScreenText`, `hashtags`). Populated on keyword searches.
+   */
+  matchedFields: z.array(z.string()).optional().nullable(),
+  /**
+   * Short text excerpts showing where the search keywords matched, prefixed with the matching field name (for example `onScreenText: ...`). Populated on keyword searches.
+   */
+  matchedSnippets: z.array(z.string()).optional().nullable(),
+  audioTitle: z.string().optional().nullable(),
+  audioAuthor: z.string().optional().nullable(),
+  viewsCount: z.number().optional().nullable(),
+  likesCount: z.number().optional().nullable(),
+  commentsCount: z.number().optional().nullable(),
+  sharesCount: z.number().optional().nullable(),
+  publishedAt: z
+    .union([z.iso.date(), z.iso.datetime()])
+    .transform((val) => new Date(val)),
+  thumbnailUrl: z.string().optional().nullable(),
+});
+
+export type SocialTikTokPost = z.infer<typeof SocialTikTokPostSchema>;
+
+export const SocialTikTokPostSearchResultSchema = z.object({
+  status: z.number(),
+  numResults: z.number(),
+  results: z.array(SocialTikTokPostSchema),
+  nextOffset: z.number().optional().nullable(),
+});
+
+export type SocialTikTokPostSearchResult = z.infer<
+  typeof SocialTikTokPostSearchResultSchema
+>;
+
 export const SocialXPostAuthorSchema = z.object({
   screenName: z.string(),
   avatarUrl: z.string().optional().nullable(),
@@ -3401,6 +3756,59 @@ export const SocialXPostSearchResultSchema = z.object({
 
 export type SocialXPostSearchResult = z.infer<
   typeof SocialXPostSearchResultSchema
+>;
+
+export const SocialYoutubeChannelSchema = z.object({
+  id: z.string(),
+  name: z.string().optional().nullable(),
+  /**
+   * Channel handle without the `@`.
+   */
+  handle: z.string().optional().nullable(),
+  url: z.string().optional().nullable(),
+});
+
+export type SocialYoutubeChannel = z.infer<typeof SocialYoutubeChannelSchema>;
+
+export const SocialYoutubeVideoSchema = z.object({
+  id: z.string(),
+  url: z.string(),
+  title: z.string().optional().nullable(),
+  /**
+   * Full description, including chapter timestamps. Absent for Shorts.
+   */
+  description: z.string().optional().nullable(),
+  thumbnailUrl: z.string().optional().nullable(),
+  /**
+   * Exact publish time. Absent for Shorts.
+   */
+  publishedAt: z
+    .union([z.iso.date(), z.iso.datetime()])
+    .transform((val) => new Date(val))
+    .optional()
+    .nullable(),
+  /**
+   * Relative publish time as shown by YouTube, for example `3 hours ago`.
+   */
+  publishedTimeText: z.string().optional().nullable(),
+  durationSec: z.number().optional().nullable(),
+  viewCount: z.number().optional().nullable(),
+  likeCount: z.number().optional().nullable(),
+  channel: SocialYoutubeChannelSchema.optional().nullable(),
+  isShort: z.boolean(),
+});
+
+export type SocialYoutubeVideo = z.infer<typeof SocialYoutubeVideoSchema>;
+
+export const SocialYoutubeVideoSearchResultSchema = z.object({
+  status: z.number(),
+  numResults: z.number(),
+  results: z.array(SocialYoutubeVideoSchema),
+  nextCursor: z.string().optional().nullable(),
+});
+
+export type SocialYoutubeVideoSearchResult = z.infer<
+  typeof SocialYoutubeVideoSearchResultSchema
 >;
 
 export const SourceGroupDtoSchema = z.object({
@@ -3741,8 +4149,10 @@ export const WatchlistCompanyDtoSchema = z.object({
   domain: z.string().optional().nullable(),
   aliases: z.array(z.string()).optional().nullable(),
   query: z.string().optional().nullable(),
+  instagramQuery: z.string().optional().nullable(),
   linkedInQuery: z.string().optional().nullable(),
   redditQuery: z.string().optional().nullable(),
+  tiktokQuery: z.string().optional().nullable(),
   xQuery: z.string().optional().nullable(),
 });
 
@@ -3754,8 +4164,10 @@ export const WatchlistPersonDtoSchema = z.object({
   wikidataId: z.string().optional().nullable(),
   aliases: z.array(z.string()).optional().nullable(),
   query: z.string().optional().nullable(),
+  instagramQuery: z.string().optional().nullable(),
   linkedInQuery: z.string().optional().nullable(),
   redditQuery: z.string().optional().nullable(),
+  tiktokQuery: z.string().optional().nullable(),
   xQuery: z.string().optional().nullable(),
 });
 
